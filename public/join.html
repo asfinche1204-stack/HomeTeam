@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>España 2026 · Your trip space</title>
+<meta name="description" content="A private space for the two of you on the Spain tour: the plan, your photos, and a page to share with family.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="España 2026 · Your trip space">
+<meta property="og:description" content="A private space for the two of you on the Spain tour: the plan, your photos, and a page to share with family.">
+<meta property="og:image" content="https://hometeam-osws.onrender.com/spain-og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="España 2026 · Your trip space">
+<meta name="twitter:description" content="The plan, your photos, and a page to share with family.">
+<meta name="twitter:image" content="https://hometeam-osws.onrender.com/spain-og.png">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#081428">
+<meta name="color-scheme" content="dark only">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark only;--ink:#081428;--teal:#2ec4b6;--teal2:#7fe3d8;--saff:#f5b942;--terra:#e8765c;--cream:#f7f0e3;--mute:#9db1c9;--line:rgba(255,255,255,.14);--serif:'Playfair Display',Georgia,serif;--sans:'Outfit',system-ui,-apple-system,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(120% 80% at 10% 0%,rgba(46,196,182,.28),transparent 55%),radial-gradient(120% 80% at 100% 30%,rgba(232,118,92,.3),transparent 55%),var(--ink);color:var(--cream);font-family:var(--sans);font-weight:300;line-height:1.5}
+.wrap{max-width:460px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 20px calc(40px + env(safe-area-inset-bottom))}
+.langs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:22px}
+.langs button{font:inherit;font-size:.82rem;padding:7px 12px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--cream)}
+.langs button.on{border-color:var(--teal);background:rgba(46,196,182,.2);color:#fff}
+.eye{font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--saff);text-align:center}
+h1{font-family:var(--serif);font-size:clamp(2.6rem,13vw,3.6rem);line-height:1;margin:8px 0 4px;text-align:center;color:#fff;padding-bottom:.08em}
+h1 i{color:var(--saff)}
+.sub{text-align:center;color:var(--mute);margin:0 0 22px}
+.card{background:rgba(255,255,255,.065);border:1px solid var(--line);border-radius:24px;padding:22px 20px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.card+.card{margin-top:14px}
+h2{font-family:var(--serif);font-size:1.45rem;margin:0 0 6px;color:#fff}
+p{margin:0 0 12px}.lead{color:var(--mute);font-size:.95rem}
+ul{margin:0 0 4px;padding-inline-start:20px}li{margin-bottom:6px}
+label{display:block;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--teal2);margin:16px 0 6px}
+input{width:100%;font:inherit;font-size:1.05rem;color:#fff;background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:14px;padding:13px 14px;color-scheme:dark}
+input:focus{outline:2px solid var(--teal);outline-offset:1px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.go{display:block;width:100%;margin-top:20px;padding:15px;border:0;border-radius:16px;font:inherit;font-weight:600;font-size:1.05rem;color:#2a1206;background:linear-gradient(120deg,var(--saff),var(--terra))}
+.go:disabled{opacity:.6}
+.ghost{display:block;width:100%;margin-top:10px;padding:13px;border-radius:16px;font:inherit;border:1px solid var(--line);background:none;color:#fff;text-align:center;text-decoration:none}
+.err{color:#ff9d8a;min-height:1.4em;margin-top:10px;font-size:.92rem}
+.hint{font-size:.82rem;color:var(--mute);margin-top:8px}
+.link{display:flex;gap:8px;margin-top:6px}.link input{font-size:.85rem;padding:11px}.link button{flex:0 0 auto;font:inherit;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.08);color:#fff}
+[hidden]{display:none!important}
+a.t{color:var(--teal2)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="langs" id="langs"></div>
+  <div class="eye" data-i="eye">Nov 22 – Dec 2, 2026</div>
+  <h1>España <i>juntos</i></h1>
+  <p class="sub" data-i="sub">A private trip space for the two of you</p>
+
+  <div class="card" id="c-join">
+    <h2 data-i="h_join">Create your space</h2>
+    <p class="lead" data-i="p_join">It takes one minute. You get the tour plan and maps, your own photos by city, and a page to share with your family. Nobody else on the tour can see what you add.</p>
+    <label for="code" data-i="l_code">Group code</label>
+    <input id="code" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <div class="hint" data-i="h_code">Ask Alan for the code.</div>
+    <label data-i="l_names">Your first names</label>
+    <div class="two"><input id="na" maxlength="20" autocomplete="given-name" data-ph="ph_a" placeholder="First name"><input id="nb" maxlength="20" autocomplete="off" data-ph="ph_b" placeholder="First name"></div>
+    <label for="pw" data-i="l_pw">Choose a password</label>
+    <input id="pw" type="text" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <div class="hint" data-i="h_pw">At least 4 characters. You both use the same one, so keep it simple and write it down.</div>
+    <div class="err" id="err"></div>
+    <button class="go" id="go" data-i="b_go">Create our space</button>
+    <button class="ghost" id="tofind" data-i="b_tofind">We already have a space</button>
+  </div>
+
+  <div class="card" id="c-find" hidden>
+    <h2 data-i="h_find">Find your space</h2>
+    <p class="lead" data-i="p_find">Type one of your first names and your password.</p>
+    <label for="fn" data-i="l_fn">First name</label>
+    <input id="fn" maxlength="20" autocomplete="given-name">
+    <label for="fp" data-i="l_fp">Password</label>
+    <input id="fp" type="text" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <div class="err" id="ferr"></div>
+    <button class="go" id="fgo" data-i="b_fgo">Open our space</button>
+    <button class="ghost" id="tojoin" data-i="b_tojoin">Create a new space instead</button>
+  </div>
+
+  <div class="card" id="c-done" hidden>
+    <h2 data-i="h_done">Your space is ready</h2>
+    <p class="lead" data-i="p_done">Save this link. On your partner's phone, open it and type your password.</p>
+    <div class="link"><input id="mylink" readonly><button id="copy1" data-i="b_copy">Copy</button></div>
+    <label data-i="l_fam">For your family</label>
+    <p class="lead" data-i="p_fam" style="margin-bottom:6px">This link shows only the photos and updates you choose to share.</p>
+    <div class="link"><input id="famlink" readonly><button id="copy2" data-i="b_copy">Copy</button></div>
+    <a class="go" id="open" style="text-align:center;text-decoration:none" data-i="b_open">Open our trip</a>
+    <div class="hint" data-i="h_home">Tip: once it opens, add it to your Home Screen from the share menu.</div>
+  </div>
+</div>
+<script>
+(function(){
+var L=[["en","English"],["es","Español"],["pt","Português"],["fr","Français"],["zh","中文"],["fa","فارسی"]];
+var S={
+en:{eye:"Nov 22 – Dec 2, 2026",sub:"A private trip space for the two of you",h_join:"Create your space",p_join:"It takes one minute. You get the tour plan and maps, your own photos by city, and a page to share with your family. Nobody else on the tour can see what you add.",l_code:"Group code",h_code:"Ask Alan for the code.",l_names:"Your first names",ph_a:"First name",ph_b:"First name",l_pw:"Choose a password",h_pw:"At least 4 characters. You both use the same one, so keep it simple and write it down.",b_go:"Create our space",b_tofind:"We already have a space",h_find:"Find your space",p_find:"Type one of your first names and your password.",l_fn:"First name",l_fp:"Password",b_fgo:"Open our space",b_tojoin:"Create a new space instead",h_done:"Your space is ready",p_done:"Save this link. On your partner's phone, open it and type your password.",b_copy:"Copy",l_fam:"For your family",p_fam:"This link shows only the photos and updates you choose to share.",b_open:"Open our trip",h_home:"Tip: once it opens, add it to your Home Screen from the share menu.",e_fill:"Fill in the code, both names and a password.",e_net:"Can't reach the server. Check your connection and try again.",copied:"Copied",working:"One moment…",
+ "That group code is not right.":"That group code is not right.","Type both of your first names.":"Type both of your first names.","Pick a password of at least 4 characters.":"Pick a password of at least 4 characters.","Too many tries. Wait an hour and try again.":"Too many tries. Wait an hour and try again.","No space matches that name and password.":"No space matches that name and password.","No more spaces can be created.":"No more spaces can be created."},
+es:{eye:"22 nov – 2 dic 2026",sub:"Un espacio privado del viaje para los dos",h_join:"Creen su espacio",p_join:"Se tarda un minuto. Tendrán el plan y los mapas del tour, sus propias fotos por ciudad y una página para compartir con la familia. Nadie más del grupo puede ver lo que añadan.",l_code:"Código del grupo",h_code:"Pídanle el código a Alan.",l_names:"Sus nombres",ph_a:"Nombre",ph_b:"Nombre",l_pw:"Elijan una contraseña",h_pw:"Mínimo 4 caracteres. Los dos usan la misma, así que elijan una sencilla y apúntenla.",b_go:"Crear nuestro espacio",b_tofind:"Ya tenemos un espacio",h_find:"Buscar su espacio",p_find:"Escriban uno de sus nombres y la contraseña.",l_fn:"Nombre",l_fp:"Contraseña",b_fgo:"Abrir nuestro espacio",b_tojoin:"Mejor crear un espacio nuevo",h_done:"Su espacio está listo",p_done:"Guarden este enlace. En el teléfono de su pareja, ábranlo y escriban la contraseña.",b_copy:"Copiar",l_fam:"Para la familia",p_fam:"Este enlace muestra solo las fotos y novedades que ustedes decidan compartir.",b_open:"Abrir nuestro viaje",h_home:"Consejo: cuando se abra, añádanlo a la pantalla de inicio desde el menú de compartir.",e_fill:"Completen el código, los dos nombres y una contraseña.",e_net:"No se puede conectar con el servidor. Revisen la conexión e inténtenlo de nuevo.",copied:"Copiado",working:"Un momento…",
+ "That group code is not right.":"Ese código del grupo no es correcto.","Type both of your first names.":"Escriban los dos nombres.","Pick a password of at least 4 characters.":"Elijan una contraseña de al menos 4 caracteres.","Too many tries. Wait an hour and try again.":"Demasiados intentos. Esperen una hora e inténtenlo de nuevo.","No space matches that name and password.":"Ningún espacio coincide con ese nombre y esa contraseña.","No more spaces can be created.":"Ya no se pueden crear más espacios."},
+pt:{eye:"22 nov – 2 dez 2026",sub:"Um espaço privado da viagem para vocês dois",h_join:"Criem o seu espaço",p_join:"Leva um minuto. Vocês recebem o roteiro e os mapas do tour, as suas próprias fotos por cidade e uma página para compartilhar com a família. Ninguém mais do grupo vê o que vocês adicionam.",l_code:"Código do grupo",h_code:"Peçam o código ao Alan.",l_names:"Os seus nomes",ph_a:"Nome",ph_b:"Nome",l_pw:"Escolham uma senha",h_pw:"Pelo menos 4 caracteres. Os dois usam a mesma, então escolham uma simples e anotem.",b_go:"Criar o nosso espaço",b_tofind:"Já temos um espaço",h_find:"Encontrar o seu espaço",p_find:"Digitem um dos seus nomes e a senha.",l_fn:"Nome",l_fp:"Senha",b_fgo:"Abrir o nosso espaço",b_tojoin:"Criar um espaço novo",h_done:"O seu espaço está pronto",p_done:"Guardem este link. No telefone do seu par, abram o link e digitem a senha.",b_copy:"Copiar",l_fam:"Para a família",p_fam:"Este link mostra apenas as fotos e novidades que vocês decidirem compartilhar.",b_open:"Abrir a nossa viagem",h_home:"Dica: depois de abrir, adicionem à tela inicial pelo menu de compartilhar.",e_fill:"Preencham o código, os dois nomes e uma senha.",e_net:"Não foi possível conectar ao servidor. Verifiquem a conexão e tentem de novo.",copied:"Copiado",working:"Um momento…",
+ "That group code is not right.":"Esse código do grupo não está certo.","Type both of your first names.":"Digitem os dois nomes.","Pick a password of at least 4 characters.":"Escolham uma senha com pelo menos 4 caracteres.","Too many tries. Wait an hour and try again.":"Muitas tentativas. Esperem uma hora e tentem de novo.","No space matches that name and password.":"Nenhum espaço corresponde a esse nome e a essa senha.","No more spaces can be created.":"Não é possível criar mais espaços."},
+fr:{eye:"22 nov. – 2 déc. 2026",sub:"Un espace de voyage privé pour vous deux",h_join:"Créez votre espace",p_join:"Cela prend une minute. Vous aurez le programme et les cartes du circuit, vos propres photos par ville et une page à partager avec votre famille. Personne d'autre dans le groupe ne voit ce que vous ajoutez.",l_code:"Code du groupe",h_code:"Demandez le code à Alan.",l_names:"Vos prénoms",ph_a:"Prénom",ph_b:"Prénom",l_pw:"Choisissez un mot de passe",h_pw:"Au moins 4 caractères. Vous utilisez tous les deux le même : choisissez-le simple et notez-le.",b_go:"Créer notre espace",b_tofind:"Nous avons déjà un espace",h_find:"Retrouver votre espace",p_find:"Saisissez l'un de vos prénoms et votre mot de passe.",l_fn:"Prénom",l_fp:"Mot de passe",b_fgo:"Ouvrir notre espace",b_tojoin:"Créer plutôt un nouvel espace",h_done:"Votre espace est prêt",p_done:"Gardez ce lien. Sur le téléphone de votre partenaire, ouvrez-le et saisissez votre mot de passe.",b_copy:"Copier",l_fam:"Pour votre famille",p_fam:"Ce lien ne montre que les photos et les nouvelles que vous choisissez de partager.",b_open:"Ouvrir notre voyage",h_home:"Astuce : une fois ouvert, ajoutez-le à l'écran d'accueil depuis le menu de partage.",e_fill:"Remplissez le code, les deux prénoms et un mot de passe.",e_net:"Impossible de joindre le serveur. Vérifiez la connexion et réessayez.",copied:"Copié",working:"Un instant…",
+ "That group code is not right.":"Ce code de groupe n'est pas le bon.","Type both of your first names.":"Saisissez vos deux prénoms.","Pick a password of at least 4 characters.":"Choisissez un mot de passe d'au moins 4 caractères.","Too many tries. Wait an hour and try again.":"Trop d'essais. Attendez une heure et réessayez.","No space matches that name and password.":"Aucun espace ne correspond à ce prénom et à ce mot de passe.","No more spaces can be created.":"Il n'est plus possible de créer d'espace."},
+zh:{eye:"2026年11月22日 – 12月2日",sub:"属于你们两人的私密旅行空间",h_join:"创建你们的空间",p_join:"只需一分钟。你们将获得行程和地图、按城市整理的自己的照片，以及可以分享给家人的页面。团里的其他人看不到你们添加的内容。",l_code:"团队代码",h_code:"请向 Alan 索取代码。",l_names:"两位的名字",ph_a:"名字",ph_b:"名字",l_pw:"设置密码",h_pw:"至少 4 个字符。两人共用同一个密码，请设得简单一些并记下来。",b_go:"创建我们的空间",b_tofind:"我们已经有空间了",h_find:"找回你们的空间",p_find:"输入其中一位的名字和密码。",l_fn:"名字",l_fp:"密码",b_fgo:"打开我们的空间",b_tojoin:"改为创建新空间",h_done:"你们的空间已准备好",p_done:"请保存这个链接。在伴侣的手机上打开它并输入密码。",b_copy:"复制",l_fam:"给家人",p_fam:"这个链接只显示你们选择分享的照片和动态。",b_open:"打开我们的旅行",h_home:"提示：打开后，可通过分享菜单将其添加到主屏幕。",e_fill:"请填写代码、两个名字和密码。",e_net:"无法连接服务器。请检查网络后重试。",copied:"已复制",working:"请稍候…",
+ "That group code is not right.":"团队代码不正确。","Type both of your first names.":"请输入两位的名字。","Pick a password of at least 4 characters.":"请设置至少 4 个字符的密码。","Too many tries. Wait an hour and try again.":"尝试次数过多。请一小时后再试。","No space matches that name and password.":"没有与该名字和密码匹配的空间。","No more spaces can be created.":"无法再创建新的空间。"},
+fa:{eye:"۲۲ نوامبر تا ۲ دسامبر ۲۰۲۶",sub:"فضای خصوصی سفر برای شما دو نفر",h_join:"فضای خودتان را بسازید",p_join:"یک دقیقه طول می‌کشد. برنامه و نقشه‌های تور، عکس‌های خودتان به تفکیک شهر و صفحه‌ای برای اشتراک‌گذاری با خانواده در اختیار شماست. هیچ‌کس دیگری در گروه چیزهایی را که اضافه می‌کنید نمی‌بیند.",l_code:"کد گروه",h_code:"کد را از Alan بگیرید.",l_names:"نام کوچک شما دو نفر",ph_a:"نام",ph_b:"نام",l_pw:"یک رمز عبور انتخاب کنید",h_pw:"دست‌کم ۴ نویسه. هر دو از همین رمز استفاده می‌کنید، پس ساده انتخابش کنید و یادداشتش کنید.",b_go:"ساختن فضای ما",b_tofind:"ما قبلاً فضا ساخته‌ایم",h_find:"پیدا کردن فضای شما",p_find:"نام یکی از شما و رمز عبور را وارد کنید.",l_fn:"نام",l_fp:"رمز عبور",b_fgo:"باز کردن فضای ما",b_tojoin:"ساختن یک فضای جدید",h_done:"فضای شما آماده است",p_done:"این پیوند را نگه دارید. در گوشی همسفرتان آن را باز کنید و رمز عبور را وارد کنید.",b_copy:"کپی",l_fam:"برای خانواده",p_fam:"این پیوند فقط عکس‌ها و خبرهایی را نشان می‌دهد که خودتان برای اشتراک‌گذاری انتخاب می‌کنید.",b_open:"باز کردن سفر ما",h_home:"نکته: بعد از باز شدن، از منوی اشتراک‌گذاری آن را به صفحهٔ اصلی گوشی اضافه کنید.",e_fill:"کد، هر دو نام و رمز عبور را وارد کنید.",e_net:"اتصال به سرور برقرار نشد. اینترنت را بررسی کنید و دوباره تلاش کنید.",copied:"کپی شد",working:"یک لحظه…",
+ "That group code is not right.":"کد گروه درست نیست.","Type both of your first names.":"نام هر دو نفر را وارد کنید.","Pick a password of at least 4 characters.":"رمز عبوری با دست‌کم ۴ نویسه انتخاب کنید.","Too many tries. Wait an hour and try again.":"تعداد تلاش‌ها زیاد شد. یک ساعت بعد دوباره امتحان کنید.","No space matches that name and password.":"فضایی با این نام و رمز عبور پیدا نشد.","No more spaces can be created.":"امکان ساختن فضای جدید نیست."}
+};
+function $(i){return document.getElementById(i);}
+var lang="en";try{lang=localStorage.getItem("trip-lang")||"";}catch(e){}
+if(!S[lang]){lang=String(navigator.language||"en").slice(0,2).toLowerCase();if(!S[lang])lang="en";}
+function t(k){return(S[lang]&&S[lang][k])||S.en[k]||k;}
+function paint(){
+  document.documentElement.lang=lang;document.documentElement.dir=lang==="fa"?"rtl":"ltr";
+  [].forEach.call(document.querySelectorAll("[data-i]"),function(e){e.textContent=t(e.getAttribute("data-i"));});
+  [].forEach.call(document.querySelectorAll("[data-ph]"),function(e){e.placeholder=t(e.getAttribute("data-ph"));});
+  $("langs").innerHTML=L.map(function(l){return'<button data-l="'+l[0]+'" class="'+(l[0]===lang?"on":"")+'">'+l[1]+"</button>";}).join("");
+}
+paint();
+$("langs").addEventListener("click",function(e){var b=e.target.closest("[data-l]");if(!b)return;lang=b.getAttribute("data-l");try{localStorage.setItem("trip-lang",lang);}catch(x){}paint();});
+function show(id){["c-join","c-find","c-done"].forEach(function(c){$(c).hidden=c!==id;});window.scrollTo(0,0);}
+$("tofind").onclick=function(){show("c-find");};$("tojoin").onclick=function(){show("c-join");};
+function post(url,body,errEl,btn,ok){
+  errEl.textContent="";btn.disabled=true;var old=btn.textContent;btn.textContent=t("working");
+  fetch(url,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)}).then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j};});}).then(function(x){
+    btn.disabled=false;btn.textContent=old;if(!x.ok){errEl.textContent=t(x.j.error||"e_net");return;}ok(x.j);
+  }).catch(function(){btn.disabled=false;btn.textContent=old;errEl.textContent=t("e_net");});
+}
+$("go").onclick=function(){
+  var b={code:$("code").value.trim(),a:$("na").value.trim(),b:$("nb").value.trim(),pw:$("pw").value};
+  if(!b.code||!b.a||!b.b||!b.pw){$("err").textContent=t("e_fill");return;}
+  post("/api/join",b,$("err"),$("go"),function(j){var u=location.origin+"/t/"+j.sid;$("mylink").value=u;$("famlink").value=u+"/follow";$("open").href="/t/"+j.sid;show("c-done");});
+};
+$("fgo").onclick=function(){
+  var b={name:$("fn").value.trim(),pw:$("fp").value};if(!b.name||!b.pw)return;
+  post("/api/find",b,$("ferr"),$("fgo"),function(j){location.href="/t/"+j.sid;});
+};
+function copy(inp,btn){var v=$(inp).value;function done(){var o=btn.textContent;btn.textContent=t("copied");setTimeout(function(){btn.textContent=o;},1500);}
+  try{navigator.clipboard.writeText(v).then(done,function(){$(inp).select();});}catch(e){$(inp).select();}}
+$("copy1").onclick=function(){copy("mylink",this);};$("copy2").onclick=function(){copy("famlink",this);};
+})();
+</script>
+</body>
+</html>
