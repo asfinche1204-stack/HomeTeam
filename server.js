@@ -298,7 +298,7 @@ function scope(sid) {
     put: async (id, d) => { await storePut('trip', id, d); broadcast({ t: 'doc', coll: 'trip', id, data: d }); },
     del: async id => { await storeDel('trip', id); broadcast({ t: 'doc', coll: 'trip', id, data: null }); } };
   const pre = sid + '~';
-  return { sid, get: id => DB.tsp[pre + id], keys: () => Object.keys(DB.tsp).filter(k => k.startsWith(pre)).map(k => k.slice(pre.length)), names: () => DB.spaces[sid].names, pk: id => sid + id, maxPh: 400,
+  return { sid, get: id => DB.tsp[pre + id], keys: () => Object.keys(DB.tsp).filter(k => k.startsWith(pre)).map(k => k.slice(pre.length)), names: () => DB.spaces[sid].names, people: () => spacePeople(DB.spaces[sid]), pk: id => sid + id, maxPh: 400,
     put: async (id, d) => { await storePut('tsp', pre + id, d); tbroadcast(sid, { t: 'doc', coll: 'trip', id, data: d }); },
     del: async id => { await storeDel('tsp', pre + id); tbroadcast(sid, { t: 'doc', coll: 'trip', id, data: null }); } };
 }
@@ -313,7 +313,7 @@ async function tripPublic(req, res, m, sub, sc, authed) {
       if (keep.test(id) || (id.startsWith('sp.ph.') && d.pub === true)) pub[id] = d;
       else if (id.startsWith('sp.vk.') || id.startsWith('sp.vc.')) { const q = id.split('.'); if (visitTarget(q[2] + '.' + q[3], sc)) pub[id] = id.startsWith('sp.vk.') ? { n: d.n || 0 } : { name: d.name, text: d.text, at: d.at, by: d.by }; }
     });
-    send(res, 200, { names: sc.names(), trip: pub }, { 'cache-control': 'no-store' }); return true;
+    send(res, 200, { names: sc.names(), people: sc.people ? sc.people() : undefined, trip: pub }, { 'cache-control': 'no-store' }); return true;
   }
   // Photo images: the couple themselves always; anyone else only for photos they marked as shared.
   const pm = /^\/photo\/([a-z0-9]+)\/(t|f)$/.exec(sub);
@@ -382,8 +382,11 @@ function tryOk(req, what, max) {
   const a = (tryHits.get(k) || []).filter(t => now - t < 3600e3); if (a.length >= max) return false;
   a.push(now); tryHits.set(k, a); if (tryHits.size > 5000) tryHits.clear(); return true;
 }
+// A space is one travelling party of 1 to 4 people. The app has two sides (a and b); a party of two fills them, any other size shares one.
+function groupLabel(pp) { return pp.length < 2 ? pp[0] : pp.slice(0, -1).join(', ') + ' & ' + pp[pp.length - 1]; }
+function spacePeople(sp) { return Array.isArray(sp.people) && sp.people.length ? sp.people : [sp.names.a, sp.names.b]; }
 function cleanName(v) { return String(v || '').replace(/\s+/g, ' ').trim().slice(0, 20); }
-function spacesList() { return Object.keys(DB.spaces).map(sid => { const ks = scope(sid).keys(); return { sid, names: DB.spaces[sid].names, at: DB.spaces[sid].at, photos: ks.filter(k => k.startsWith('sp.ph.')).length }; }).sort((x, y) => x.at - y.at); }
+function spacesList() { return Object.keys(DB.spaces).map(sid => { const ks = scope(sid).keys(); return { sid, names: DB.spaces[sid].names, people: spacePeople(DB.spaces[sid]), at: DB.spaces[sid].at, photos: ks.filter(k => k.startsWith('sp.ph.')).length }; }).sort((x, y) => x.at - y.at); }
 // forgotten password: a short temporary one we can read out to them. Signed-in phones are signed out, since the cookie is tied to the password.
 async function spaceReset(sid) {
   const words = ['sol', 'mar', 'luna', 'playa', 'olivo', 'tapas', 'plaza', 'arroz'];
@@ -420,7 +423,7 @@ async function handle(req, res) {
   if (tripSite) {
     // only the sign-up page, the spaces, and the files they need; nothing of Home Team is reachable here
     if (p === '/' || p === '/index.html') { res.writeHead(302, { location: '/join' }); return res.end(); }
-    const okPage = p === '/join' || p === '/healthz' || p === '/api/find' || /^\/t\/[a-z0-9]{8}(\/follow)?\/?$/.test(p) || p === '/api/join' || p.startsWith('/api/t/') || p.startsWith('/api/admin/spaces') || (/^\/[A-Za-z0-9._-]+\.(png|jpg|svg|ico|webmanifest|woff2?)$/.test(p));
+    const okPage = p === '/join' || p === '/healthz' || p === '/api/find' || /^\/t\/[a-z0-9]{8}(\/follow)?\/?$/.test(p) || p === '/api/join' || p.startsWith('/api/t/') || p.startsWith('/api/admin/spaces') || (/^\/[A-Za-z0-9._-]+\.(png|jpg|svg|ico|webmanifest|woff2?)$/.test(p) || p === '/qr.js');
     if (!okPage) return send(res, 404, { error: 'not found' });
   } else if (TRIP_REMOTE && (p === '/join' || /^\/t\//.test(p))) { res.writeHead(302, { location: TRIP_SITE_URL + p }); return res.end(); }
   else if (TRIP_REMOTE && (p === '/api/join' || p === '/api/find' || p.startsWith('/api/t/'))) return send(res, 404, { error: 'not found' });
@@ -439,13 +442,14 @@ async function handle(req, res) {
     const code = groupCode(), got = String(b.code || '').trim().toLowerCase();
     const ca = Buffer.from(got), cb = Buffer.from(code);
     if (code.length < 4 || ca.length !== cb.length || !crypto.timingSafeEqual(ca, cb)) { await new Promise(r => setTimeout(r, 600)); return send(res, 401, { error: 'That group code is not right.' }); }
-    const a = cleanName(b.a), bn = cleanName(b.b), pw = String(b.pw || '');
-    if (!a || !bn) return send(res, 400, { error: 'Type both of your first names.' });
+    const people = (Array.isArray(b.people) ? b.people : [b.a, b.b]).slice(0, 4).map(cleanName).filter(Boolean), pw = String(b.pw || '');
+    if (!people.length) return send(res, 400, { error: 'Type at least one first name.' });
+    const a = people.length === 2 ? people[0] : groupLabel(people), bn = people.length === 2 ? people[1] : a;
     if (pw.length < 4 || pw.length > 60) return send(res, 400, { error: 'Pick a password of at least 4 characters.' });
     if (Object.keys(DB.spaces).length >= 40) return send(res, 400, { error: 'No more spaces can be created.' });
     let sid; do { sid = crypto.randomBytes(8).toString('hex').replace(/[^a-z0-9]/g, '').slice(0, 8); } while (!SID_RE.test(sid) || DB.spaces[sid]);
     const salt = crypto.randomBytes(12).toString('base64url');
-    await storePut('spaces', sid, { names: { a, b: bn }, salt, hash: pwHash(pw, salt), at: Date.now() });
+    await storePut('spaces', sid, { names: { a, b: bn }, people, salt, hash: pwHash(pw, salt), at: Date.now() });
     const secure = (req.headers['x-forwarded-proto'] || '').includes('https') ? '; Secure' : '';
     return send(res, 200, { ok: true, sid }, { 'set-cookie': 'hts_' + sid + '=' + spaceCookie(sid) + '; Path=/; Max-Age=' + 60 * 86400 + '; HttpOnly; SameSite=Lax' + secure });
   }
@@ -454,7 +458,7 @@ async function handle(req, res) {
     let b; try { b = await readJson(req, 1024); } catch (e) { return send(res, 400, { error: e.message }); }
     if (!tryOk(req, 'find', 12)) return send(res, 429, { error: 'Too many tries. Wait an hour and try again.' });
     const nm = cleanName(b.name).toLowerCase(), pw = String(b.pw || '');
-    const hit = nm && pw ? Object.keys(DB.spaces).find(sid => { const sp = DB.spaces[sid]; if (sp.names.a.toLowerCase() !== nm && sp.names.b.toLowerCase() !== nm) return false; const x = Buffer.from(sp.hash), y = Buffer.from(pwHash(pw, sp.salt)); return x.length === y.length && crypto.timingSafeEqual(x, y); }) : null;
+    const hit = nm && pw ? Object.keys(DB.spaces).find(sid => { const sp = DB.spaces[sid]; if (!spacePeople(sp).some(n => n.toLowerCase() === nm)) return false; const x = Buffer.from(sp.hash), y = Buffer.from(pwHash(pw, sp.salt)); return x.length === y.length && crypto.timingSafeEqual(x, y); }) : null;
     if (!hit) { await new Promise(r => setTimeout(r, 600)); return send(res, 404, { error: 'No space matches that name and password.' }); }
     const secure = (req.headers['x-forwarded-proto'] || '').includes('https') ? '; Secure' : '';
     return send(res, 200, { ok: true, sid: hit }, { 'set-cookie': 'hts_' + hit + '=' + spaceCookie(hit) + '; Path=/; Max-Age=' + 60 * 86400 + '; HttpOnly; SameSite=Lax' + secure });
@@ -475,7 +479,7 @@ async function handle(req, res) {
     }
     if (await tripPublic(req, res, m, sub, sc, authed)) return;
     if (!authed) return send(res, 401, { error: 'locked', needsKey: true });
-    if (sub === '/state' && m === 'GET') { const trip = {}; sc.keys().forEach(id => { trip[id] = sc.get(id); }); return send(res, 200, { tenant: true, items: {}, trip, settings: { main: { names: sp.names } }, push: { enabled: false } }, { 'cache-control': 'no-store' }); }
+    if (sub === '/state' && m === 'GET') { const trip = {}; sc.keys().forEach(id => { trip[id] = sc.get(id); }); return send(res, 200, { tenant: true, items: {}, trip, settings: { main: { names: sp.names } }, people: spacePeople(sp), push: { enabled: false } }, { 'cache-control': 'no-store' }); }
     if (sub === '/names' && m === 'PUT') {
       let b; try { b = await readJson(req, 1024); } catch (e) { return send(res, 400, { error: e.message }); }
       const a = cleanName(b.a), bn = cleanName(b.b); if (!a || !bn) return send(res, 400, { error: 'need both names' });
@@ -515,7 +519,7 @@ async function handle(req, res) {
   if (p === '/api/logout' && m === 'POST') return send(res, 200, { ok: true }, { 'set-cookie': 'ht=; Path=/; Max-Age=0' });
   if (p.startsWith('/api/')) {
     if (!cookieOk(req)) return send(res, 401, { error: 'locked', needsKey: !!KEY });
-    if (p === '/api/state' && m === 'GET') { const out = {}; COLLS.filter(c => !PRIVATE_COLLS.includes(c)).forEach(c => { out[c] = DB[c]; }); out.pushDevices = Object.values(DB.push).map(r => ({ person: r.person, ua: r.ua || '', createdAt: r.createdAt })); out.push = { enabled: push.enabled, publicKey: push.status.publicKey }; out.calendar = calendar.status; out.tripSite = { url: TRIP_SITE_URL, remote: TRIP_REMOTE, envCode: !!process.env.TRIP_GROUP_CODE }; out.locked = !!KEY; out.version = VERSION; out.build = BUILD; return send(res, 200, out); }
+    if (p === '/api/state' && m === 'GET') { const out = {}; COLLS.filter(c => !PRIVATE_COLLS.includes(c)).forEach(c => { out[c] = DB[c]; }); out.pushDevices = Object.values(DB.push).map(r => ({ person: r.person, ua: r.ua || '', createdAt: r.createdAt })); out.push = { enabled: push.enabled, publicKey: push.status.publicKey }; out.calendar = calendar.status; out.tripSite = { url: TRIP_SITE_URL, remote: TRIP_REMOTE, envCode: !!process.env.TRIP_GROUP_CODE, code: groupCode() }; out.locked = !!KEY; out.version = VERSION; out.build = BUILD; return send(res, 200, out); }
     if (p === '/api/push/subscribe' && m === 'POST') {
       let body; try { body = await readJson(req, 16384); } catch (e) { return send(res, 400, { error: e.message }); }
       if (!push.enabled) return send(res, 200, { ok: false, reason: 'push not configured' });

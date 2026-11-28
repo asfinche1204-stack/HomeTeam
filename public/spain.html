@@ -584,7 +584,7 @@ html{overscroll-behavior-y:contain}
 .tips summary::-webkit-details-marker{display:none}.tips summary::after{content:"›";margin-left:auto;color:var(--mute);font-size:1.2rem;transition:.2s}.tips details[open] summary::after{transform:rotate(90deg)}
 .tips ul{margin:0 0 12px;padding-left:20px;font-size:.9rem;line-height:1.5;color:var(--cream)}.tips li{margin-bottom:5px}
 .langs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.langs button{padding:13px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--cream);font-size:1rem}.langs button.on{border-color:var(--teal);background:rgba(46,196,182,.18);color:#fff}
-.mine{}.tenonly{display:none}.tenant .mine,.tenant #tabs [data-t=pack]{display:none!important}.tenant .tenonly{display:block}
+.qr{display:block;width:min(100%,300px);margin:6px auto 12px;border-radius:14px}.qru{text-align:center;font-size:.8rem;color:var(--mute);word-break:break-all;margin-bottom:8px}.grp .pair{display:none!important}.mine{}.tenonly{display:none}.tenant .mine,.tenant #tabs [data-t=pack]{display:none!important}.tenant .tenonly{display:block}
 .sprow{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}.sprow b{flex:1;min-width:0;font-weight:500}.sprow small{color:var(--mute)}.sprow button{color:var(--mute);font-size:1.1rem;padding:0 6px}.sprow .sprs{font-size:.78rem;border:1px solid var(--line);border-radius:99px;padding:5px 10px;color:var(--cream)}.temppw{font-family:ui-monospace,Menlo,monospace;font-size:2rem;letter-spacing:.06em;text-align:center;color:var(--saff);padding:18px 0;user-select:all;-webkit-user-select:all}
 .mback{display:flex;align-items:center;gap:12px;width:100%;padding:14px;border-radius:18px;background:linear-gradient(120deg,var(--saff),var(--terra));color:#2a1206;font-weight:600;text-align:left;margin:4px 0 6px}
 .mback b{font-size:1.5rem;line-height:1}.mback span{display:block;font-weight:400;font-size:.8rem;opacity:.85}
@@ -667,7 +667,7 @@ html{overscroll-behavior-y:contain}
         <textarea id="updtx" maxlength="400" placeholder="Landed in Madrid! Share something with family and friends"></textarea>
         <button class="go" id="updpost">Post update</button>
         <div class="lab">Visitors link</div>
-        <div class="add" style="margin-top:0"><input type="text" id="updlink" readonly><button id="updcopy">Copy</button></div><button class="go" data-tour="1" style="margin-top:10px">Preview El Gran Tour (what visitors see)</button>
+        <div class="add" style="margin-top:0"><input type="text" id="updlink" readonly><button id="updcopy">Copy</button><button data-qr="updlink" data-qrt="Family page" data-qrn="Family and friends scan this to follow along. No password needed.">QR</button></div><button class="go" data-tour="1" style="margin-top:10px">Preview El Gran Tour (what visitors see)</button>
         <div class="dmeta" style="margin-top:8px">Visitors see the route, today's tour stops, weather, flights, stamps, places you tick off, the game score and these updates. The page doesn't show them your bookings, notes, postcards, packing or hotel names.</div>
       </div>
     </div>
@@ -779,7 +779,7 @@ html{overscroll-behavior-y:contain}
       <p class="lead">Sixteen dishes to try. Tap one when you've had it; get four in a row for a bingo.</p>
       <div id="bingo"></div>
     </div>
-    <div class="card">
+    <div class="card pair">
       <h2>Juegos</h2>
       <p class="lead">Four quick games in rounds, the same board on both phones. Play your own, then see who took the point.</p>
       <div id="games"></div>
@@ -799,7 +799,7 @@ html{overscroll-behavior-y:contain}
       <p class="lead">Paint by number: a landmark from each city, plus a panel of azulejos, a flamenco fan and a paella. Zoom in for the small areas, ask for a hint, and your progress saves as you go.</p>
       <div id="paint"></div>
     </div>
-    <div class="card">
+    <div class="card pair">
       <h2>Postales</h2>
       <p class="lead">One question a day. Answer in secret. The postcard only flips once we have both answered.</p>
       <div id="pcs"></div>
@@ -810,7 +810,7 @@ html{overscroll-behavior-y:contain}
       <div id="rchart"></div>
       <button class="go gold" data-recap="1">▶ Play our recap so far</button>
     </div>
-    <div class="card">
+    <div class="card pair">
       <h2>Sobres</h2>
       <p class="lead">Sealed notes for each other that cannot be opened until the day you choose.</p>
       <div id="notes"></div>
@@ -877,23 +877,23 @@ html{overscroll-behavior-y:contain}
     </div>
     <div class="card tenonly">
       <h2>Your space</h2>
-      <p class="lead">This space belongs to the two of you. Nobody else on the tour can see your photos, notes or updates.</p>
-      <div class="lab">On your partner's phone</div>
+      <p class="lead">This space is yours alone. Nobody else on the tour can see your photos, notes or updates.</p>
+      <div class="lab">On the other phones</div>
       <p class="lead" style="margin:0 0 8px">Open this link and type the password you chose.</p>
-      <div class="add" style="margin-top:0"><input type="text" id="tenlink" readonly><button id="tencopy">Copy</button></div>
+      <div class="add" style="margin-top:0"><input type="text" id="tenlink" readonly><button id="tencopy">Copy</button><button data-qr="tenlink" data-qrt="Your space" data-qrn="Scan with the other phone, then type your password.">QR</button></div>
       <div class="lab">Change your password</div>
-      <p class="lead" style="margin:0 0 8px">Your partner's phone will ask for the new one.</p>
+      <p class="lead" style="margin:0 0 8px">The other phones will ask for the new one.</p>
       <div class="add" style="margin-top:0"><input type="text" id="tenpw" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="New password"><button id="tenpwgo">Change</button></div>
       <div class="lab">For your family</div>
       <p class="lead" style="margin:0">Their link is on the Us tab, under Updates. They see only the photos and updates you choose to share.</p>
     </div>
     <div class="card mine" id="spcard">
-      <h2>Other couples on the tour</h2>
-      <p class="lead">Each couple gets a private space of their own: same tour plan, their own photos, updates and family page. Nothing is shared between spaces, including with us.</p>
+      <h2>Others on the tour</h2>
+      <p class="lead">Each couple, solo traveller or group of up to four gets a private space of their own: same tour plan, their own photos, updates and family page. Nothing is shared between spaces, including with us.</p>
       <div class="lab">1 · Set the group code</div>
       <div class="add" style="margin-top:0"><input type="text" id="spcode" maxlength="30" placeholder="A word everyone on the coach will know" autocapitalize="off"><button id="spsave">Save</button></div>
       <div class="lab">2 · Give them this link and the code</div>
-      <div class="add" style="margin-top:0"><input type="text" id="splink" readonly><button id="spcopy">Copy</button></div>
+      <div class="add" style="margin-top:0"><input type="text" id="splink" readonly><button id="spcopy">Copy</button><button data-qr="splink" data-qrt="Join the trip app" data-qrn="Scan with your phone camera to create your own private space.">QR</button></div>
       <div class="lab">Who has joined</div>
       <div id="splist"><div class="dmeta">Nobody yet.</div></div>
     </div>
@@ -1230,11 +1230,11 @@ var MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"
 var LANGS=[["en","English"],["es","Español"],["pt","Português"],["fr","Français"],["zh","中文"]];
 var I18N={keys:[],es:[],pt:[],fr:[],zh:[]};
 /*I18N-DATA*/
-I18N.keys=["Trip", "Days", "Us", "Prep", "Synced", "Locked", "Connecting", "Offline", "Saving", "Who's this?", "🌐 Language", "Language", "Close", "Text size", "Normal", "Large", "Massive", "The route", "Tap a city to jump to that day.", "Tap a city to see that day's plan.", "cities", "nights", "breakfasts", "dinners", "WE ARE HERE", "New · El Gran Tour", "The whole trip in one scroll", "Take the tour →", "Right now in Spain", "Maps, even with no signal", "Hotel", "🧭 Find", "Maps ↗", "Open ↗", "📍 Pin", "📍 Pin where we are", "Day by day", "Tap a day, or a city on the map above.", "Follow along", "Today, in order", "Tour director's times", "Open today", "then", "Updates", "Nothing posted yet.", "Post update", "Visitors link", "Copy", "Copied", "Preview El Gran Tour (what visitors see)", "Photos", "On the way", "Heading home", "Add", "Add photos", "+ Add photos from this day", "Share with visitors", "Flights", "Add a flight", "Add flight", "From", "To", "Departs (local time there)", "Arrives (local time there)", "Weather", "Booked", "Nothing booked yet.", "Nothing booked this day yet.", "Tickets and reservations with fixed times. Add your own from any day.", "Our picks so far", "Stars from both phones collect here. Gold means you both picked it.", "Nothing starred yet. Open a day and tap the ideas you want.", "Good to know", "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Fly", "Home", "DAY", "Rate in secret. Scores show once you have both rated.", "Reservations, meeting times, things we want to remember", "Tap to stamp", "Play", "play", "Start", "locked", "Seal my answer", "Seal it", "Leave one for your partner", "No notes waiting for you yet.", "No days rated by both of you yet.", "Find the pairs. Fewest turns wins.", "▶ Play our recap so far", "Only you can see this until you have both answered", "From the tour director", "🎒 Pickpockets and valuables", "🏨 At the hotel", "🚌 On the coach", "💶 Money", "🚻 Bathrooms", "🔌 Electricity", "🛍️ Tax-free shopping", "🩺 If you feel unwell", "Your space", "On your partner's phone", "Open this link and type the password you chose.", "For your family", "Pull to refresh", "Your trip password", "The one you chose when you created this space.", "Unlock", "Passphrase", "The plan", "Free time", "No updates yet. Check back once they are on the road.", "Photos will appear here as they share them.", "Places they tick off will show up here.", "A best guess from their schedule.", "A stamp for every city they reach.", "Where they've been", "The sixteen dishes they're trying to eat their way through.", "Tap to begin", "Save", "Cancel", "Delete", "Done", "Post", "Share", "Send", "Back", "Next", "Today", "Tomorrow", "Landed in Madrid! Share something with family and friends", "Buttons and headings are translated. Daily plans and tips are written in English: to read them in your language, use your browser's page translation (Safari: the aA button, then Translate. Chrome: the ⋮ menu, then Translate).", "Pack", "Change your password", "Your partner's phone will ask for the new one.", "New password", "Change", "Password changed. Use it on your partner's phone too.", "Pick a password of at least 4 characters.", "Couldn't change it. Try again."];
-I18N.es=["Viaje", "Días", "Nosotros", "Info", "Sincronizado", "Bloqueado", "Conectando", "Sin conexión", "Guardando", "¿Quién eres?", "🌐 Idioma", "Idioma", "Cerrar", "Tamaño del texto", "Normal", "Grande", "Enorme", "La ruta", "Toca una ciudad para ir a ese día.", "Toca una ciudad para ver el plan de ese día.", "ciudades", "noches", "desayunos", "cenas", "ESTAMOS AQUÍ", "Nuevo · El Gran Tour", "Todo el viaje en una sola página", "Ver el tour →", "Ahora mismo en España", "Mapas, incluso sin señal", "Hotel", "🧭 Buscar", "Mapas ↗", "Abrir ↗", "📍 Marcar", "📍 Marcar dónde estamos", "Día a día", "Toca un día o una ciudad en el mapa de arriba.", "Síguenos", "Hoy, en orden", "Horarios del guía", "Abrir hoy", "luego", "Novedades", "Aún no hay publicaciones.", "Publicar novedad", "Enlace para visitantes", "Copiar", "Copiado", "Ver El Gran Tour (lo que ven los visitantes)", "Fotos", "En camino", "De vuelta a casa", "Añadir", "Añadir fotos", "+ Añadir fotos de este día", "Compartir con visitantes", "Vuelos", "Añadir un vuelo", "Añadir vuelo", "Desde", "Hasta", "Sale (hora local de allí)", "Llega (hora local de allí)", "Tiempo", "Reservado", "Aún no hay reservas.", "Aún no hay reservas este día.", "Entradas y reservas con hora fija. Añadan las suyas desde cualquier día.", "Lo que hemos elegido", "Aquí se juntan las estrellas de los dos teléfonos. Dorado significa que lo eligieron los dos.", "Aún no hay estrellas. Abran un día y toquen las ideas que les gusten.", "Bueno saber", "Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Vuelo", "Casa", "DÍA", "Puntúen en secreto. Las notas se ven cuando los dos hayan puntuado.", "Reservas, horas de encuentro, cosas que queremos recordar", "Toca para sellar", "Jugar", "jugar", "Empezar", "bloqueado", "Sellar mi respuesta", "Sellarla", "Deja una para tu pareja", "Aún no hay notas para ti.", "Aún no hay días puntuados por los dos.", "Encuentra las parejas. Gana quien use menos turnos.", "▶ Ver nuestro resumen hasta hoy", "Solo tú lo ves hasta que los dos respondan", "Del guía del tour", "🎒 Carteristas y objetos de valor", "🏨 En el hotel", "🚌 En el autobús", "💶 Dinero", "🚻 Baños", "🔌 Electricidad", "🛍️ Compras libres de impuestos", "🩺 Si te sientes mal", "Su espacio", "En el teléfono de tu pareja", "Abran este enlace y escriban la contraseña que eligieron.", "Para la familia", "Desliza para actualizar", "Su contraseña del viaje", "La que eligieron al crear este espacio.", "Entrar", "Contraseña", "El plan", "Tiempo libre", "Aún no hay novedades. Vuelvan cuando estén de viaje.", "Las fotos aparecerán aquí a medida que las compartan.", "Los lugares que vayan visitando aparecerán aquí.", "Una estimación según su programa.", "Un sello por cada ciudad a la que llegan.", "Dónde han estado", "Los dieciséis platos que quieren probar.", "Toca para empezar", "Guardar", "Cancelar", "Eliminar", "Listo", "Publicar", "Compartir", "Enviar", "Atrás", "Siguiente", "Hoy", "Mañana", "¡Llegamos a Madrid! Compartan algo con familia y amigos", "Los botones y títulos están traducidos. Los planes diarios y consejos están en inglés: para leerlos en su idioma, usen la traducción de página del navegador (Safari: botón aA y luego Traducir. Chrome: menú ⋮ y luego Traducir).", "Maleta", "Cambiar la contraseña", "El teléfono de tu pareja pedirá la nueva.", "Nueva contraseña", "Cambiar", "Contraseña cambiada. Úsenla también en el teléfono de tu pareja.", "Elijan una contraseña de al menos 4 caracteres.", "No se pudo cambiar. Inténtenlo de nuevo."];
-I18N.pt=["Viagem", "Dias", "Nós", "Info", "Sincronizado", "Bloqueado", "Conectando", "Sem conexão", "Salvando", "Quem é você?", "🌐 Idioma", "Idioma", "Fechar", "Tamanho do texto", "Normal", "Grande", "Enorme", "O roteiro", "Toque numa cidade para ir a esse dia.", "Toque numa cidade para ver o plano desse dia.", "cidades", "noites", "cafés da manhã", "jantares", "ESTAMOS AQUI", "Novo · El Gran Tour", "A viagem inteira numa só página", "Ver o tour →", "Agora na Espanha", "Mapas, mesmo sem sinal", "Hotel", "🧭 Achar", "Mapas ↗", "Abrir ↗", "📍 Marcar", "📍 Marcar onde estamos", "Dia a dia", "Toque num dia ou numa cidade no mapa acima.", "Acompanhe", "Hoje, em ordem", "Horários do guia", "Abrir hoje", "depois", "Novidades", "Nada publicado ainda.", "Publicar novidade", "Link para visitantes", "Copiar", "Copiado", "Ver El Gran Tour (o que os visitantes veem)", "Fotos", "A caminho", "De volta para casa", "Adicionar", "Adicionar fotos", "+ Adicionar fotos deste dia", "Compartilhar com visitantes", "Voos", "Adicionar um voo", "Adicionar voo", "De", "Para", "Parte (hora local de lá)", "Chega (hora local de lá)", "Clima", "Reservado", "Nada reservado ainda.", "Nada reservado neste dia ainda.", "Ingressos e reservas com hora marcada. Adicionem os seus a partir de qualquer dia.", "As nossas escolhas até agora", "As estrelas dos dois telefones aparecem aqui. Dourado significa que os dois escolheram.", "Nada marcado ainda. Abram um dia e toquem nas ideias que quiserem.", "Bom saber", "Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Voo", "Casa", "DIA", "Avaliem em segredo. As notas aparecem quando os dois avaliarem.", "Reservas, horários de encontro, coisas para lembrar", "Toque para carimbar", "Jogar", "jogar", "Começar", "bloqueado", "Selar a minha resposta", "Selar", "Deixe um para o seu par", "Ainda não há bilhetes para você.", "Nenhum dia avaliado pelos dois ainda.", "Encontre os pares. Ganha quem usar menos jogadas.", "▶ Ver o nosso resumo até agora", "Só você vê até os dois responderem", "Do guia do tour", "🎒 Batedores de carteira e objetos de valor", "🏨 No hotel", "🚌 No ônibus", "💶 Dinheiro", "🚻 Banheiros", "🔌 Eletricidade", "🛍️ Compras com reembolso de imposto", "🩺 Se você passar mal", "O seu espaço", "No telefone do seu par", "Abram este link e digitem a senha que escolheram.", "Para a família", "Puxe para atualizar", "A sua senha da viagem", "A que escolheram ao criar este espaço.", "Entrar", "Senha", "O plano", "Tempo livre", "Ainda sem novidades. Voltem quando eles estiverem na estrada.", "As fotos aparecem aqui conforme eles compartilham.", "Os lugares que eles forem marcando aparecem aqui.", "Um palpite com base na programação deles.", "Um carimbo para cada cidade aonde chegam.", "Por onde passaram", "Os dezesseis pratos que eles querem provar.", "Toque para começar", "Salvar", "Cancelar", "Excluir", "Pronto", "Publicar", "Compartilhar", "Enviar", "Voltar", "Próximo", "Hoje", "Amanhã", "Chegamos a Madri! Compartilhem algo com a família e os amigos", "Os botões e títulos estão traduzidos. Os planos diários e as dicas estão em inglês: para ler no seu idioma, usem a tradução de página do navegador (Safari: botão aA e depois Traduzir. Chrome: menu ⋮ e depois Traduzir).", "Mala", "Mudar a senha", "O telefone do seu par vai pedir a nova.", "Nova senha", "Mudar", "Senha alterada. Usem também no telefone do seu par.", "Escolham uma senha com pelo menos 4 caracteres.", "Não foi possível mudar. Tentem de novo."];
-I18N.fr=["Voyage", "Jours", "Nous", "Infos", "Synchronisé", "Verrouillé", "Connexion", "Hors ligne", "Enregistrement", "Qui est-ce ?", "🌐 Langue", "Langue", "Fermer", "Taille du texte", "Normale", "Grande", "Très grande", "L'itinéraire", "Touchez une ville pour aller à ce jour.", "Touchez une ville pour voir le programme du jour.", "villes", "nuits", "petits-déjeuners", "dîners", "NOUS SOMMES ICI", "Nouveau · El Gran Tour", "Tout le voyage en un seul défilement", "Voir le tour →", "En ce moment en Espagne", "Cartes, même sans réseau", "Hôtel", "🧭 Trouver", "Plans ↗", "Ouvrir ↗", "📍 Épingler", "📍 Épingler notre position", "Jour par jour", "Touchez un jour, ou une ville sur la carte ci-dessus.", "Suivez-nous", "Aujourd'hui, dans l'ordre", "Horaires du guide", "Ouvrir aujourd'hui", "puis", "Nouvelles", "Rien de publié pour l'instant.", "Publier une nouvelle", "Lien pour les visiteurs", "Copier", "Copié", "Aperçu d'El Gran Tour (ce que voient les visiteurs)", "Photos", "En route", "Retour à la maison", "Ajouter", "Ajouter des photos", "+ Ajouter des photos de ce jour", "Partager avec les visiteurs", "Vols", "Ajouter un vol", "Ajouter le vol", "De", "À", "Départ (heure locale sur place)", "Arrivée (heure locale sur place)", "Météo", "Réservé", "Rien de réservé pour l'instant.", "Rien de réservé ce jour-là.", "Billets et réservations à heure fixe. Ajoutez les vôtres depuis n'importe quel jour.", "Nos choix jusqu'ici", "Les étoiles des deux téléphones se retrouvent ici. Doré : vous l'avez choisi tous les deux.", "Aucune étoile pour l'instant. Ouvrez un jour et touchez les idées qui vous plaisent.", "Bon à savoir", "Dim", "Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Vol", "Retour", "JOUR", "Notez en secret. Les notes s'affichent quand vous avez noté tous les deux.", "Réservations, heures de rendez-vous, choses à retenir", "Touchez pour tamponner", "Jouer", "jouer", "Commencer", "verrouillé", "Sceller ma réponse", "Sceller", "Laissez-en un à votre partenaire", "Aucun mot ne vous attend pour l'instant.", "Aucun jour noté par vous deux pour l'instant.", "Trouvez les paires. Le moins de coups l'emporte.", "▶ Lire notre récap jusqu'ici", "Vous seul le voyez tant que vous n'avez pas répondu tous les deux", "De la part du guide", "🎒 Pickpockets et objets de valeur", "🏨 À l'hôtel", "🚌 Dans l'autocar", "💶 Argent", "🚻 Toilettes", "🔌 Électricité", "🛍️ Achats détaxés", "🩺 Si vous ne vous sentez pas bien", "Votre espace", "Sur le téléphone de votre partenaire", "Ouvrez ce lien et saisissez le mot de passe choisi.", "Pour votre famille", "Tirez pour actualiser", "Votre mot de passe du voyage", "Celui choisi à la création de cet espace.", "Déverrouiller", "Mot de passe", "Le programme", "Temps libre", "Pas encore de nouvelles. Revenez quand ils seront en route.", "Les photos apparaîtront ici au fil de leurs partages.", "Les lieux qu'ils cochent apparaîtront ici.", "Une estimation d'après leur programme.", "Un tampon pour chaque ville atteinte.", "Où ils sont passés", "Les seize plats qu'ils veulent goûter.", "Touchez pour commencer", "Enregistrer", "Annuler", "Supprimer", "Terminé", "Publier", "Partager", "Envoyer", "Retour", "Suivant", "Aujourd'hui", "Demain", "Arrivés à Madrid ! Partagez quelque chose avec la famille et les amis", "Les boutons et les titres sont traduits. Les programmes du jour et les conseils sont en anglais : pour les lire dans votre langue, utilisez la traduction de page du navigateur (Safari : bouton aA puis Traduire. Chrome : menu ⋮ puis Traduire).", "Valise", "Changer le mot de passe", "Le téléphone de votre partenaire demandera le nouveau.", "Nouveau mot de passe", "Changer", "Mot de passe changé. Utilisez-le aussi sur le téléphone de votre partenaire.", "Choisissez un mot de passe d'au moins 4 caractères.", "Impossible de le changer. Réessayez."];
-I18N.zh=["行程", "每日", "我们", "须知", "已同步", "已锁定", "连接中", "离线", "保存中", "你是哪位？", "🌐 语言", "语言", "关闭", "字体大小", "标准", "大", "特大", "路线", "点按城市可跳到当天。", "点按城市查看当天安排。", "座城市", "晚", "顿早餐", "顿晚餐", "我们在这里", "新 · El Gran Tour", "一页看完整个旅程", "开始浏览 →", "西班牙此刻", "没有信号也能用的地图", "酒店", "🧭 寻找", "地图 ↗", "打开 ↗", "📍 标记", "📍 标记当前位置", "每日行程", "点按某一天，或上方地图上的城市。", "跟着我们", "今日安排", "领队给出的时间", "打开今天", "然后", "动态", "还没有发布内容。", "发布动态", "访客链接", "复制", "已复制", "预览 El Gran Tour（访客看到的内容）", "照片", "途中", "回家路上", "添加", "添加照片", "+ 添加这一天的照片", "分享给访客", "航班", "添加航班", "添加航班", "出发地", "目的地", "起飞（当地时间）", "到达（当地时间）", "天气", "已预订", "还没有预订。", "这一天还没有预订。", "有固定时间的门票和预订。可在任意一天添加自己的。", "我们目前的选择", "两部手机标的星都会汇集在这里。金色表示两人都选了。", "还没有标星。打开某一天，点按想要的点子。", "实用须知", "周日", "周一", "周二", "周三", "周四", "周五", "周六", "飞行", "回家", "第几天", "悄悄打分。两人都打完后才会显示。", "预订、集合时间、想记住的事", "点按盖章", "开始玩", "玩", "开始", "未解锁", "封存我的回答", "封存", "给伴侣留一封", "还没有给你的留言。", "还没有两人都打过分的日子。", "找出配对。步数最少者胜。", "▶ 播放目前的回顾", "两人都回答前只有你能看到", "领队须知", "🎒 防扒手与贵重物品", "🏨 在酒店", "🚌 在大巴上", "💶 钱", "🚻 洗手间", "🔌 用电", "🛍️ 购物退税", "🩺 身体不适时", "你们的空间", "在伴侣的手机上", "打开这个链接并输入你们设置的密码。", "给家人", "下拉刷新", "你们的旅行密码", "创建这个空间时设置的那个。", "解锁", "密码", "行程安排", "自由活动", "还没有动态。等他们上路后再来看看。", "他们分享的照片会显示在这里。", "他们打卡的地点会显示在这里。", "根据他们的行程推测。", "每到一座城市盖一个章。", "他们去过的地方", "他们想尝遍的十六道菜。", "点按开始", "保存", "取消", "删除", "完成", "发布", "分享", "发送", "返回", "下一步", "今天", "明天", "到马德里啦！和家人朋友分享点什么吧", "按钮和标题已翻译。每日安排和提示为英文：如需用你的语言阅读，请使用浏览器的网页翻译（Safari：点 aA 按钮，再点“翻译”。Chrome：点 ⋮ 菜单，再点“翻译”）。", "行李", "修改密码", "伴侣的手机会要求输入新密码。", "新密码", "修改", "密码已修改。伴侣的手机上也请使用新密码。", "请设置至少 4 个字符的密码。", "修改失败，请重试。"];
+I18N.keys=["Trip", "Days", "Us", "Prep", "Synced", "Locked", "Connecting", "Offline", "Saving", "Who's this?", "🌐 Language", "Language", "Close", "Text size", "Normal", "Large", "Massive", "The route", "Tap a city to jump to that day.", "Tap a city to see that day's plan.", "cities", "nights", "breakfasts", "dinners", "WE ARE HERE", "New · El Gran Tour", "The whole trip in one scroll", "Take the tour →", "Right now in Spain", "Maps, even with no signal", "Hotel", "🧭 Find", "Maps ↗", "Open ↗", "📍 Pin", "📍 Pin where we are", "Day by day", "Tap a day, or a city on the map above.", "Follow along", "Today, in order", "Tour director's times", "Open today", "then", "Updates", "Nothing posted yet.", "Post update", "Visitors link", "Copy", "Copied", "Preview El Gran Tour (what visitors see)", "Photos", "On the way", "Heading home", "Add", "Add photos", "+ Add photos from this day", "Share with visitors", "Flights", "Add a flight", "Add flight", "From", "To", "Departs (local time there)", "Arrives (local time there)", "Weather", "Booked", "Nothing booked yet.", "Nothing booked this day yet.", "Tickets and reservations with fixed times. Add your own from any day.", "Our picks so far", "Stars from both phones collect here. Gold means you both picked it.", "Nothing starred yet. Open a day and tap the ideas you want.", "Good to know", "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Fly", "Home", "DAY", "Rate in secret. Scores show once you have both rated.", "Reservations, meeting times, things we want to remember", "Tap to stamp", "Play", "play", "Start", "locked", "Seal my answer", "Seal it", "Leave one for your partner", "No notes waiting for you yet.", "No days rated by both of you yet.", "Find the pairs. Fewest turns wins.", "▶ Play our recap so far", "Only you can see this until you have both answered", "From the tour director", "🎒 Pickpockets and valuables", "🏨 At the hotel", "🚌 On the coach", "💶 Money", "🚻 Bathrooms", "🔌 Electricity", "🛍️ Tax-free shopping", "🩺 If you feel unwell", "Your space", "On the other phones", "Open this link and type the password you chose.", "For your family", "Pull to refresh", "Your trip password", "The one you chose when you created this space.", "Unlock", "Passphrase", "The plan", "Free time", "No updates yet. Check back once they are on the road.", "Photos will appear here as they share them.", "Places they tick off will show up here.", "A best guess from their schedule.", "A stamp for every city they reach.", "Where they've been", "The sixteen dishes they're trying to eat their way through.", "Tap to begin", "Save", "Cancel", "Delete", "Done", "Post", "Share", "Send", "Back", "Next", "Today", "Tomorrow", "Landed in Madrid! Share something with family and friends", "Buttons and headings are translated. Daily plans and tips are written in English: to read them in your language, use your browser's page translation (Safari: the aA button, then Translate. Chrome: the ⋮ menu, then Translate).", "Pack", "Change your password", "The other phones will ask for the new one.", "New password", "Change", "Password changed. Use it on the other phones too.", "Pick a password of at least 4 characters.", "Couldn't change it. Try again.", "Whose phone is this?", "So photos and updates carry your name.", "So stars and check-offs carry your name.", "Family page", "Family and friends scan this to follow along. No password needed.", "Scan with the other phone, then type your password.", "This space is yours alone. Nobody else on the tour can see your photos, notes or updates."];
+I18N.es=["Viaje", "Días", "Nosotros", "Info", "Sincronizado", "Bloqueado", "Conectando", "Sin conexión", "Guardando", "¿Quién eres?", "🌐 Idioma", "Idioma", "Cerrar", "Tamaño del texto", "Normal", "Grande", "Enorme", "La ruta", "Toca una ciudad para ir a ese día.", "Toca una ciudad para ver el plan de ese día.", "ciudades", "noches", "desayunos", "cenas", "ESTAMOS AQUÍ", "Nuevo · El Gran Tour", "Todo el viaje en una sola página", "Ver el tour →", "Ahora mismo en España", "Mapas, incluso sin señal", "Hotel", "🧭 Buscar", "Mapas ↗", "Abrir ↗", "📍 Marcar", "📍 Marcar dónde estamos", "Día a día", "Toca un día o una ciudad en el mapa de arriba.", "Síguenos", "Hoy, en orden", "Horarios del guía", "Abrir hoy", "luego", "Novedades", "Aún no hay publicaciones.", "Publicar novedad", "Enlace para visitantes", "Copiar", "Copiado", "Ver El Gran Tour (lo que ven los visitantes)", "Fotos", "En camino", "De vuelta a casa", "Añadir", "Añadir fotos", "+ Añadir fotos de este día", "Compartir con visitantes", "Vuelos", "Añadir un vuelo", "Añadir vuelo", "Desde", "Hasta", "Sale (hora local de allí)", "Llega (hora local de allí)", "Tiempo", "Reservado", "Aún no hay reservas.", "Aún no hay reservas este día.", "Entradas y reservas con hora fija. Añadan las suyas desde cualquier día.", "Lo que hemos elegido", "Aquí se juntan las estrellas de los dos teléfonos. Dorado significa que lo eligieron los dos.", "Aún no hay estrellas. Abran un día y toquen las ideas que les gusten.", "Bueno saber", "Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Vuelo", "Casa", "DÍA", "Puntúen en secreto. Las notas se ven cuando los dos hayan puntuado.", "Reservas, horas de encuentro, cosas que queremos recordar", "Toca para sellar", "Jugar", "jugar", "Empezar", "bloqueado", "Sellar mi respuesta", "Sellarla", "Deja una para tu pareja", "Aún no hay notas para ti.", "Aún no hay días puntuados por los dos.", "Encuentra las parejas. Gana quien use menos turnos.", "▶ Ver nuestro resumen hasta hoy", "Solo tú lo ves hasta que los dos respondan", "Del guía del tour", "🎒 Carteristas y objetos de valor", "🏨 En el hotel", "🚌 En el autobús", "💶 Dinero", "🚻 Baños", "🔌 Electricidad", "🛍️ Compras libres de impuestos", "🩺 Si te sientes mal", "Su espacio", "En los otros teléfonos", "Abran este enlace y escriban la contraseña que eligieron.", "Para la familia", "Desliza para actualizar", "Su contraseña del viaje", "La que eligieron al crear este espacio.", "Entrar", "Contraseña", "El plan", "Tiempo libre", "Aún no hay novedades. Vuelvan cuando estén de viaje.", "Las fotos aparecerán aquí a medida que las compartan.", "Los lugares que vayan visitando aparecerán aquí.", "Una estimación según su programa.", "Un sello por cada ciudad a la que llegan.", "Dónde han estado", "Los dieciséis platos que quieren probar.", "Toca para empezar", "Guardar", "Cancelar", "Eliminar", "Listo", "Publicar", "Compartir", "Enviar", "Atrás", "Siguiente", "Hoy", "Mañana", "¡Llegamos a Madrid! Compartan algo con familia y amigos", "Los botones y títulos están traducidos. Los planes diarios y consejos están en inglés: para leerlos en su idioma, usen la traducción de página del navegador (Safari: botón aA y luego Traducir. Chrome: menú ⋮ y luego Traducir).", "Maleta", "Cambiar la contraseña", "Los otros teléfonos pedirán la nueva.", "Nueva contraseña", "Cambiar", "Contraseña cambiada. Úsenla también en los otros teléfonos.", "Elijan una contraseña de al menos 4 caracteres.", "No se pudo cambiar. Inténtenlo de nuevo.", "¿De quién es este teléfono?", "Para que las fotos y novedades lleven tu nombre.", "Para que las estrellas y marcas lleven tu nombre.", "Página para la familia", "Familia y amigos escanean esto para seguir el viaje. No hace falta contraseña.", "Escaneen con el otro teléfono y luego escriban la contraseña.", "Este espacio es solo suyo. Nadie más del tour puede ver sus fotos, notas ni novedades."];
+I18N.pt=["Viagem", "Dias", "Nós", "Info", "Sincronizado", "Bloqueado", "Conectando", "Sem conexão", "Salvando", "Quem é você?", "🌐 Idioma", "Idioma", "Fechar", "Tamanho do texto", "Normal", "Grande", "Enorme", "O roteiro", "Toque numa cidade para ir a esse dia.", "Toque numa cidade para ver o plano desse dia.", "cidades", "noites", "cafés da manhã", "jantares", "ESTAMOS AQUI", "Novo · El Gran Tour", "A viagem inteira numa só página", "Ver o tour →", "Agora na Espanha", "Mapas, mesmo sem sinal", "Hotel", "🧭 Achar", "Mapas ↗", "Abrir ↗", "📍 Marcar", "📍 Marcar onde estamos", "Dia a dia", "Toque num dia ou numa cidade no mapa acima.", "Acompanhe", "Hoje, em ordem", "Horários do guia", "Abrir hoje", "depois", "Novidades", "Nada publicado ainda.", "Publicar novidade", "Link para visitantes", "Copiar", "Copiado", "Ver El Gran Tour (o que os visitantes veem)", "Fotos", "A caminho", "De volta para casa", "Adicionar", "Adicionar fotos", "+ Adicionar fotos deste dia", "Compartilhar com visitantes", "Voos", "Adicionar um voo", "Adicionar voo", "De", "Para", "Parte (hora local de lá)", "Chega (hora local de lá)", "Clima", "Reservado", "Nada reservado ainda.", "Nada reservado neste dia ainda.", "Ingressos e reservas com hora marcada. Adicionem os seus a partir de qualquer dia.", "As nossas escolhas até agora", "As estrelas dos dois telefones aparecem aqui. Dourado significa que os dois escolheram.", "Nada marcado ainda. Abram um dia e toquem nas ideias que quiserem.", "Bom saber", "Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Voo", "Casa", "DIA", "Avaliem em segredo. As notas aparecem quando os dois avaliarem.", "Reservas, horários de encontro, coisas para lembrar", "Toque para carimbar", "Jogar", "jogar", "Começar", "bloqueado", "Selar a minha resposta", "Selar", "Deixe um para o seu par", "Ainda não há bilhetes para você.", "Nenhum dia avaliado pelos dois ainda.", "Encontre os pares. Ganha quem usar menos jogadas.", "▶ Ver o nosso resumo até agora", "Só você vê até os dois responderem", "Do guia do tour", "🎒 Batedores de carteira e objetos de valor", "🏨 No hotel", "🚌 No ônibus", "💶 Dinheiro", "🚻 Banheiros", "🔌 Eletricidade", "🛍️ Compras com reembolso de imposto", "🩺 Se você passar mal", "O seu espaço", "Nos outros telefones", "Abram este link e digitem a senha que escolheram.", "Para a família", "Puxe para atualizar", "A sua senha da viagem", "A que escolheram ao criar este espaço.", "Entrar", "Senha", "O plano", "Tempo livre", "Ainda sem novidades. Voltem quando eles estiverem na estrada.", "As fotos aparecem aqui conforme eles compartilham.", "Os lugares que eles forem marcando aparecem aqui.", "Um palpite com base na programação deles.", "Um carimbo para cada cidade aonde chegam.", "Por onde passaram", "Os dezesseis pratos que eles querem provar.", "Toque para começar", "Salvar", "Cancelar", "Excluir", "Pronto", "Publicar", "Compartilhar", "Enviar", "Voltar", "Próximo", "Hoje", "Amanhã", "Chegamos a Madri! Compartilhem algo com a família e os amigos", "Os botões e títulos estão traduzidos. Os planos diários e as dicas estão em inglês: para ler no seu idioma, usem a tradução de página do navegador (Safari: botão aA e depois Traduzir. Chrome: menu ⋮ e depois Traduzir).", "Mala", "Mudar a senha", "Os outros telefones vão pedir a nova.", "Nova senha", "Mudar", "Senha alterada. Usem também nos outros telefones.", "Escolham uma senha com pelo menos 4 caracteres.", "Não foi possível mudar. Tentem de novo.", "De quem é este telefone?", "Para que as fotos e novidades levem o seu nome.", "Para que as estrelas e marcações levem o seu nome.", "Página da família", "Família e amigos escaneiam isto para acompanhar. Não precisa de senha.", "Escaneiem com o outro telefone e depois digitem a senha.", "Este espaço é só seu. Ninguém mais do tour vê as suas fotos, notas ou novidades."];
+I18N.fr=["Voyage", "Jours", "Nous", "Infos", "Synchronisé", "Verrouillé", "Connexion", "Hors ligne", "Enregistrement", "Qui est-ce ?", "🌐 Langue", "Langue", "Fermer", "Taille du texte", "Normale", "Grande", "Très grande", "L'itinéraire", "Touchez une ville pour aller à ce jour.", "Touchez une ville pour voir le programme du jour.", "villes", "nuits", "petits-déjeuners", "dîners", "NOUS SOMMES ICI", "Nouveau · El Gran Tour", "Tout le voyage en un seul défilement", "Voir le tour →", "En ce moment en Espagne", "Cartes, même sans réseau", "Hôtel", "🧭 Trouver", "Plans ↗", "Ouvrir ↗", "📍 Épingler", "📍 Épingler notre position", "Jour par jour", "Touchez un jour, ou une ville sur la carte ci-dessus.", "Suivez-nous", "Aujourd'hui, dans l'ordre", "Horaires du guide", "Ouvrir aujourd'hui", "puis", "Nouvelles", "Rien de publié pour l'instant.", "Publier une nouvelle", "Lien pour les visiteurs", "Copier", "Copié", "Aperçu d'El Gran Tour (ce que voient les visiteurs)", "Photos", "En route", "Retour à la maison", "Ajouter", "Ajouter des photos", "+ Ajouter des photos de ce jour", "Partager avec les visiteurs", "Vols", "Ajouter un vol", "Ajouter le vol", "De", "À", "Départ (heure locale sur place)", "Arrivée (heure locale sur place)", "Météo", "Réservé", "Rien de réservé pour l'instant.", "Rien de réservé ce jour-là.", "Billets et réservations à heure fixe. Ajoutez les vôtres depuis n'importe quel jour.", "Nos choix jusqu'ici", "Les étoiles des deux téléphones se retrouvent ici. Doré : vous l'avez choisi tous les deux.", "Aucune étoile pour l'instant. Ouvrez un jour et touchez les idées qui vous plaisent.", "Bon à savoir", "Dim", "Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Vol", "Retour", "JOUR", "Notez en secret. Les notes s'affichent quand vous avez noté tous les deux.", "Réservations, heures de rendez-vous, choses à retenir", "Touchez pour tamponner", "Jouer", "jouer", "Commencer", "verrouillé", "Sceller ma réponse", "Sceller", "Laissez-en un à votre partenaire", "Aucun mot ne vous attend pour l'instant.", "Aucun jour noté par vous deux pour l'instant.", "Trouvez les paires. Le moins de coups l'emporte.", "▶ Lire notre récap jusqu'ici", "Vous seul le voyez tant que vous n'avez pas répondu tous les deux", "De la part du guide", "🎒 Pickpockets et objets de valeur", "🏨 À l'hôtel", "🚌 Dans l'autocar", "💶 Argent", "🚻 Toilettes", "🔌 Électricité", "🛍️ Achats détaxés", "🩺 Si vous ne vous sentez pas bien", "Votre espace", "Sur les autres téléphones", "Ouvrez ce lien et saisissez le mot de passe choisi.", "Pour votre famille", "Tirez pour actualiser", "Votre mot de passe du voyage", "Celui choisi à la création de cet espace.", "Déverrouiller", "Mot de passe", "Le programme", "Temps libre", "Pas encore de nouvelles. Revenez quand ils seront en route.", "Les photos apparaîtront ici au fil de leurs partages.", "Les lieux qu'ils cochent apparaîtront ici.", "Une estimation d'après leur programme.", "Un tampon pour chaque ville atteinte.", "Où ils sont passés", "Les seize plats qu'ils veulent goûter.", "Touchez pour commencer", "Enregistrer", "Annuler", "Supprimer", "Terminé", "Publier", "Partager", "Envoyer", "Retour", "Suivant", "Aujourd'hui", "Demain", "Arrivés à Madrid ! Partagez quelque chose avec la famille et les amis", "Les boutons et les titres sont traduits. Les programmes du jour et les conseils sont en anglais : pour les lire dans votre langue, utilisez la traduction de page du navigateur (Safari : bouton aA puis Traduire. Chrome : menu ⋮ puis Traduire).", "Valise", "Changer le mot de passe", "Les autres téléphones demanderont le nouveau.", "Nouveau mot de passe", "Changer", "Mot de passe changé. Utilisez-le aussi sur les autres téléphones.", "Choisissez un mot de passe d'au moins 4 caractères.", "Impossible de le changer. Réessayez.", "À qui est ce téléphone ?", "Pour que les photos et les nouvelles portent votre nom.", "Pour que les étoiles et les coches portent votre nom.", "Page de la famille", "La famille et les amis scannent ceci pour suivre le voyage. Aucun mot de passe.", "Scannez avec l'autre téléphone, puis saisissez votre mot de passe.", "Cet espace n'appartient qu'à vous. Personne d'autre du circuit ne voit vos photos, notes ou nouvelles."];
+I18N.zh=["行程", "每日", "我们", "须知", "已同步", "已锁定", "连接中", "离线", "保存中", "你是哪位？", "🌐 语言", "语言", "关闭", "字体大小", "标准", "大", "特大", "路线", "点按城市可跳到当天。", "点按城市查看当天安排。", "座城市", "晚", "顿早餐", "顿晚餐", "我们在这里", "新 · El Gran Tour", "一页看完整个旅程", "开始浏览 →", "西班牙此刻", "没有信号也能用的地图", "酒店", "🧭 寻找", "地图 ↗", "打开 ↗", "📍 标记", "📍 标记当前位置", "每日行程", "点按某一天，或上方地图上的城市。", "跟着我们", "今日安排", "领队给出的时间", "打开今天", "然后", "动态", "还没有发布内容。", "发布动态", "访客链接", "复制", "已复制", "预览 El Gran Tour（访客看到的内容）", "照片", "途中", "回家路上", "添加", "添加照片", "+ 添加这一天的照片", "分享给访客", "航班", "添加航班", "添加航班", "出发地", "目的地", "起飞（当地时间）", "到达（当地时间）", "天气", "已预订", "还没有预订。", "这一天还没有预订。", "有固定时间的门票和预订。可在任意一天添加自己的。", "我们目前的选择", "两部手机标的星都会汇集在这里。金色表示两人都选了。", "还没有标星。打开某一天，点按想要的点子。", "实用须知", "周日", "周一", "周二", "周三", "周四", "周五", "周六", "飞行", "回家", "第几天", "悄悄打分。两人都打完后才会显示。", "预订、集合时间、想记住的事", "点按盖章", "开始玩", "玩", "开始", "未解锁", "封存我的回答", "封存", "给伴侣留一封", "还没有给你的留言。", "还没有两人都打过分的日子。", "找出配对。步数最少者胜。", "▶ 播放目前的回顾", "两人都回答前只有你能看到", "领队须知", "🎒 防扒手与贵重物品", "🏨 在酒店", "🚌 在大巴上", "💶 钱", "🚻 洗手间", "🔌 用电", "🛍️ 购物退税", "🩺 身体不适时", "你们的空间", "在其他手机上", "打开这个链接并输入你们设置的密码。", "给家人", "下拉刷新", "你们的旅行密码", "创建这个空间时设置的那个。", "解锁", "密码", "行程安排", "自由活动", "还没有动态。等他们上路后再来看看。", "他们分享的照片会显示在这里。", "他们打卡的地点会显示在这里。", "根据他们的行程推测。", "每到一座城市盖一个章。", "他们去过的地方", "他们想尝遍的十六道菜。", "点按开始", "保存", "取消", "删除", "完成", "发布", "分享", "发送", "返回", "下一步", "今天", "明天", "到马德里啦！和家人朋友分享点什么吧", "按钮和标题已翻译。每日安排和提示为英文：如需用你的语言阅读，请使用浏览器的网页翻译（Safari：点 aA 按钮，再点“翻译”。Chrome：点 ⋮ 菜单，再点“翻译”）。", "行李", "修改密码", "其他手机会要求输入新密码。", "新密码", "修改", "密码已修改。其他手机上也请使用新密码。", "请设置至少 4 个字符的密码。", "修改失败，请重试。", "这是谁的手机？", "这样照片和动态会带上你的名字。", "这样标星和勾选会带上你的名字。", "家人页面", "家人和朋友扫描此码即可关注行程，无需密码。", "用另一部手机扫描，然后输入密码。", "这个空间只属于你们。团里其他人看不到你们的照片、笔记和动态。"];
 var LANG=(function(){var l=null;try{l=localStorage.getItem("trip-lang");}catch(e){}if(!l){l=String(navigator.language||"en").slice(0,2).toLowerCase();}return I18N[l]&&l!=="keys"?l:"en";})();
 var TRMAP=null;
 function trInit(){if(LANG==="en")return;TRMAP={};I18N.keys.forEach(function(k,i){var v=I18N[LANG][i];if(v)TRMAP[k]=v;});document.documentElement.lang=LANG;
@@ -1283,6 +1283,19 @@ if(!VIS)try{var c0=JSON.parse(lsGet("spain26-sync")||"{}");T=c0.T||{};Q=c0.Q||{}
 try{var u0=JSON.parse(lsGet("spain26-ui")||"{}");for(var k0 in u0)UI[k0]=u0[k0];}catch(e){}
 if(["a","b","shared"].indexOf(UI.who)<0)UI.who=ME||"a";
 function saveSync(){if(VIS)return;lsSet("spain26-sync",JSON.stringify({T:T,Q:Q,N:NAMES}));}
+/* A space can be 1 to 4 people. Two people are the two sides, a and b, as for us. Any other size is "group mode": everyone shares side a
+   (writes are mirrored to b so anything waiting on "both" is satisfied), each person keeps their own name on what they add, and the
+   two-player cards are hidden. */
+var PEOPLE=[],GRP=false,PID=TEN&&!VIS?lsGet("trip-pid")||"":"";
+function BY(){return GRP?PID:ME;}
+function SIDES(){return GRP?["a"]:["a","b"];}
+function setPeople(pp){
+  if(!TEN||!Array.isArray(pp)||!pp.length)return;PEOPLE=pp.map(String);GRP=PEOPLE.length!==2;document.documentElement.classList.toggle("grp",GRP);
+  if(!GRP){NAMES.a=PEOPLE[0];NAMES.b=PEOPLE[1];return;}
+  var lab=PEOPLE.length<2?PEOPLE[0]:PEOPLE.slice(0,-1).join(", ")+" & "+PEOPLE[PEOPLE.length-1];NAMES.a=NAMES.b=lab;PEOPLE.forEach(function(n,i){NAMES["p"+i]=n;});
+  if(!VIS){if(PEOPLE.length===1)PID="p0";if(!NAMES[PID])PID="";ME=PID?"a":"";try{lsSet("trip-people",JSON.stringify(PEOPLE));}catch(e){}}
+}
+if(TEN&&!VIS)try{setPeople(JSON.parse(lsGet("trip-people")||"null"));}catch(e){}
 function saveUI(){if(VIS)return;lsSet("spain26-ui",JSON.stringify(UI));}
 function av(p){return'<i class="av '+(p==="b"?"b":"a")+'">'+esc((NAMES[p]||"?").charAt(0).toUpperCase())+"</i>";}
 var toastT;function toast(t){var el=$("toast");el.textContent=t;el.classList.add("on");clearTimeout(toastT);toastT=setTimeout(function(){el.classList.remove("on");},2800);}
@@ -1296,7 +1309,7 @@ var SETT={},loading=false,loadT,es=null,esBad=false;
 function loadPublic(){
   fetch(API+"/trip-public",{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){
     if(j.names){if(j.names.a)NAMES.a=String(j.names.a);if(j.names.b)NAMES.b=String(j.names.b);}
-    T=j.trip||{};drawAll();if(location.hash==="#tour"&&!TR)setTimeout(trOpen,300);
+    setPeople(j.people);T=j.trip||{};drawAll();if(location.hash==="#tour"&&!TR)setTimeout(trOpen,300);
   }).catch(function(){}).then(function(){clearTimeout(loadT);loadT=setTimeout(loadPublic,60000);});
 }
 function load(){
@@ -1310,6 +1323,7 @@ function load(){
       if(!j||typeof j!=="object"||!j.items)throw 0;
       var nm=j.settings&&j.settings.main&&j.settings.main.names;
       if(nm){if(nm.a)NAMES.a=String(nm.a);if(nm.b)NAMES.b=String(nm.b);}
+      setPeople(j.people);
       PUSHCFG=j.push||null;SETT=j.settings||{};SETT.__site=j.tripSite||{};
       if(!j.trip){setNet("old");}else{T=j.trip;overlayQ();setNet("ok");publishRem();}
       saveSync();drawAll();listen();flush();clearTimeout(psstT);psstT=setTimeout(psst,4000);
@@ -1347,7 +1361,9 @@ function flush(){
 function put(id,data){
   if(VIS)return;
   if(data===null)delete T[id];else T[id]=data;
-  Q[id]=data;saveSync();setNet(NET);flush();
+  Q[id]=data;
+  if(GRP&&/\.a$/.test(id)){var tw=id.slice(0,-1)+"b";if(data===null)delete T[tw];else T[tw]=data;Q[tw]=data;}
+  saveSync();setNet(NET);flush();
 }
 function need(){if(VIS)return false;if(ME)return true;whoSheet();return false;}
 /* Visitors can play Ladrillos, ¡Salta! and Pinta too. They can't write to the trip, so their progress
@@ -1357,37 +1373,37 @@ function GP(){return VIS?"v":ME;}
 function canPlay(){return VIS||need();}
 function gdoc(id){return /\.v$/.test(id)?VL[id]:T[id];}
 function gput(id,data){if(!VIS){put(id,data);return;}VL[id]=data;lsSet("spain26-vgames",JSON.stringify(VL));}
-function gbars(fn){var h="";(VIS?["v","a","b"]:["a","b"]).forEach(function(p){var x=fn(p);h+='<div class="lvbar">'+(p==="v"?'<i class="av v">Tú</i>':av(p))+'<div class="bar"><i style="width:'+Math.round(x[0]*100)+'%"></i></div><span>'+x[1]+"</span></div>";});return h;}
+function gbars(fn){var h="";(VIS?["v"]:[]).concat(SIDES()).forEach(function(p){var x=fn(p);h+='<div class="lvbar">'+(p==="v"?'<i class="av v">Tú</i>':av(p))+'<div class="bar"><i style="width:'+Math.round(x[0]*100)+'%"></i></div><span>'+x[1]+"</span></div>";});return h;}
 function announce(id,data,had){
   var p=id.split(".");
   if(p[1]==="star"){var who=p[4];if(!data||who===ME)return;var d=DAYS[+p[2]-1],o=d&&idea(d.n,+p[3]);if(o)toast(NAMES[who]+" starred "+o[0]);}
-  else if((p[1]==="pk"||p[1]==="pr")&&data&&!had&&data.by&&data.by!==ME)toast(NAMES[data.by]+" checked off "+(LBL[id]||"an item"));
-  else if(p[1]==="no"&&data&&!had&&data.by&&data.by!==ME){var o2=DAYS[+p[2]-1]&&idea(+p[2],+p[3]);if(o2)toast(NAMES[data.by]+" dismissed "+o2[0]);}
-  else if(p[1]==="ev"&&data&&!had&&data.by&&data.by!==ME)toast(NAMES[data.by]+" booked "+String(data.title).split("\n")[0]);
+  else if((p[1]==="pk"||p[1]==="pr")&&data&&!had&&data.by&&data.by!==BY())toast(NAMES[data.by]+" checked off "+(LBL[id]||"an item"));
+  else if(p[1]==="no"&&data&&!had&&data.by&&data.by!==BY()){var o2=DAYS[+p[2]-1]&&idea(+p[2],+p[3]);if(o2)toast(NAMES[data.by]+" dismissed "+o2[0]);}
+  else if(p[1]==="ev"&&data&&!had&&data.by&&data.by!==BY())toast(NAMES[data.by]+" booked "+String(data.title).split("\n")[0]);
   else if(p[1]==="gm"&&data&&!had&&p[4]!==ME)toast(NAMES[p[4]]+" played "+gname(p[2])+" round "+(p[3].split("~")[1]||1));
-  else if(p[1]==="vc"&&data&&!had&&data.by!==ME)toast((data.name||"Someone")+" commented: "+String(data.text||"").slice(0,50));
+  else if(p[1]==="vc"&&data&&!had&&data.by!==BY())toast((data.name||"Someone")+" commented: "+String(data.text||"").slice(0,50));
   else if(p[1]==="vk"&&data&&(data.n||0)>((had&&had.n)||0))toast("♥ New like on "+(p[2]==="ph"?"a photo":"your update"));
-  else if(p[1]==="ph"&&data&&!had&&data.by&&data.by!==ME)toast(NAMES[data.by]+" added a photo from "+pcity(data));
-  else if(p[1]==="pub"&&data&&!had&&data.by&&data.by!==ME)toast(NAMES[data.by]+" posted an update for visitors");
+  else if(p[1]==="ph"&&data&&!had&&data.by&&data.by!==BY())toast(NAMES[data.by]+" added a photo from "+pcity(data));
+  else if(p[1]==="pub"&&data&&!had&&data.by&&data.by!==BY())toast(NAMES[data.by]+" posted an update for visitors");
   else if(p[1]==="jk"&&data&&!had&&ME==="a")toast(NAMES.b+" just read a private message. Nothing to worry about.");
-  else if(p[1]==="fl"&&data&&!had&&data.by&&data.by!==ME)toast(NAMES[data.by]+" added flight "+data.n);
+  else if(p[1]==="fl"&&data&&!had&&data.by&&data.by!==BY())toast(NAMES[data.by]+" added flight "+data.n);
   else if(p[1]==="cv"&&data&&data.done&&!(had&&had.done)&&p[3]!==ME)toast(NAMES[p[3]]+" finished painting "+ART[+p[2]].n);
   else if(p[1]==="sjd"&&data&&p[3]!==ME&&p[2]===TODAY){var mt=T["sp.sjd."+TODAY+"."+ME];toast(NAMES[p[3]]+" ran today's Reto in "+(+data.t).toFixed(1)+"s"+(mt?(mt.t<data.t?". You're still ahead":". That beats you"):". Your turn"));}
   else if(p[1]==="sj"&&data&&p[2]!==ME){var o0=had&&had.l?Object.keys(had.l).length:0,n0=Object.keys(data.l||{}).length;if(n0>o0){var lv0=Math.max.apply(null,Object.keys(data.l).map(Number));toast(NAMES[p[2]]+" reached the paella in "+SJC[lv0-1].n);}}
   else if(p[1]==="bk"&&data&&p[2]!==ME){var was=had&&had.l?Object.keys(had.l).length:0,nowN=Object.keys(data.l||{}).length;if(nowN>was)toast(NAMES[p[2]]+" cleared Ladrillos level "+Math.max.apply(null,Object.keys(data.l).map(Number)));}
-  else if(p[1]==="dn"&&data&&!had&&data.by&&data.by!==ME){var o3=DAYS[+p[2]-1]&&idea(+p[2],+p[3]);if(o3)toast(NAMES[data.by]+" marked "+o3[0]+" done");}
+  else if(p[1]==="dn"&&data&&!had&&data.by&&data.by!==BY()){var o3=DAYS[+p[2]-1]&&idea(+p[2],+p[3]);if(o3)toast(NAMES[data.by]+" marked "+o3[0]+" done");}
   else if(p[1]==="rt"&&data&&!had&&p[3]!==ME)toast(NAMES[p[3]]+" rated Day "+p[2]);
   else if(p[1]==="st"&&data&&p[3]!==ME)toast(NAMES[p[3]]+" stamped "+STAMPS[+p[2]][0]);
   else if(p[1]==="pc"&&data&&!had&&p[3]!==ME)toast(NAMES[p[3]]+" sealed a postcard answer");
   else if(p[1]==="sn"&&data&&!had&&p[3]!==ME)toast(NAMES[p[3]]+" left you a sealed note");
   else if(p[1]==="op"&&data&&!had&&p[3]===ME)toast(NAMES[other()]+" opened your note ♥");
-  else if(p[1]==="cu"&&data&&!had&&data.by&&data.by!==ME)toast(NAMES[data.by]+" added "+data.text);
-  else if(p[1]==="pin"&&data&&!had&&data.by&&data.by!==ME)toast(NAMES[data.by]+" pinned "+(data.name||"a spot")+" on the map card");
+  else if(p[1]==="cu"&&data&&!had&&data.by&&data.by!==BY())toast(NAMES[data.by]+" added "+data.text);
+  else if(p[1]==="pin"&&data&&!had&&data.by&&data.by!==BY())toast(NAMES[data.by]+" pinned "+(data.name||"a spot")+" on the map card");
 }
 /* ---------- sheets ---------- */
 function sheet(h){$("sheet").innerHTML=h;$("ov").classList.add("on");}
 function closeSheet(){if(typeof stopFind==="function")stopFind();$("ov").classList.remove("on");$("sheet").innerHTML="";}
-function whoSheet(){sheet('<h2>Whose phone is this?</h2><p class="lead">So stars and check-offs carry your name.</p><div class="who2"><button data-me="a">'+av("a")+esc(NAMES.a)+'</button><button data-me="b">'+av("b")+esc(NAMES.b)+"</button></div>");}
+function whoSheet(){if(GRP){if(PEOPLE.length<2)return;sheet('<h2>Whose phone is this?</h2><p class="lead">So photos and updates carry your name.</p><div class="who2">'+PEOPLE.map(function(n,i){return'<button data-pid="p'+i+'">'+av("p"+i)+esc(n)+"</button>";}).join("")+"</div>");return;}sheet('<h2>Whose phone is this?</h2><p class="lead">So stars and check-offs carry your name.</p><div class="who2"><button data-me="a">'+av("a")+esc(NAMES.a)+'</button><button data-me="b">'+av("b")+esc(NAMES.b)+"</button></div>");}
 function loginSheet(){sheet((TEN?'<h2>Your trip password</h2><p class="lead">The one you chose when you created this space.</p>':'<h2>Home Team passphrase</h2><p class="lead">The same one you use for the app.</p>')+'<input type="password" id="pw" autocomplete="current-password" placeholder="Passphrase"><div class="err" id="pwerr"></div><button class="go" id="pwgo">Unlock</button>');}
 function tryLogin(){
   var v=$("pw").value;if(!v)return;
@@ -1397,6 +1413,8 @@ function tryLogin(){
   }).catch(function(){$("pwerr").textContent="Can't reach the server right now.";});
 }
 $("ov").addEventListener("click",function(e){
+  var gp=e.target.closest("[data-pid]");
+  if(gp){PID=gp.getAttribute("data-pid");lsSet("trip-pid",PID);ME="a";lsSet("home-team-me","a");closeSheet();drawAll();return;}
   var b=e.target.closest("[data-me]");
   if(b){var first=!ME;ME=b.getAttribute("data-me");lsSet("home-team-me",ME);if(first)UI.who=ME;saveUI();closeSheet();drawAll();return;}
   if(e.target.id==="pwgo"){tryLogin();return;}
@@ -1557,7 +1575,7 @@ var noteT,notePend=null;
 function commitNote(){
   clearTimeout(noteT);if(!notePend)return;var p=notePend;notePend=null;
   var txt=p.text.replace(/\s+$/,"");
-  put("sp.nt."+p.day,txt?{text:txt,by:ME,at:Date.now()}:null);
+  put("sp.nt."+p.day,txt?{text:txt,by:BY(),at:Date.now()}:null);
   if(TAB==="days"&&p.day===UI.day)syncNote();
 }
 function drawPicks(){
@@ -1586,7 +1604,7 @@ function drawAllBooked(){
 }
 function addEvent(){
   var ti=$("evtitle"),tm=$("evtime");if(!ti)return;var v=ti.value.trim();if(!v||!need())return;
-  put("sp.ev."+UI.day+"."+Date.now().toString(36)+ME,{t:tm.value||"",title:v.slice(0,600),by:ME,at:Date.now()});
+  put("sp.ev."+UI.day+"."+Date.now().toString(36)+ME,{t:tm.value||"",title:v.slice(0,600),by:BY(),at:Date.now()});
   ti.value="";tm.value="";drawBooked();drawChips();
 }
 /* ---------- packing ---------- */
@@ -1628,7 +1646,7 @@ function drawPrep(){
   function r(a){return row("sp.pr."+a[0],a[1],a[2])+(a[3]?'<div style="margin:-4px 0 6px 36px;font-size:.8rem"><a href="'+a[3]+'" target="_blank" rel="noopener">Official tickets ↗</a></div>':"");}
   $("book").innerHTML=BOOK.map(r).join("");$("home").innerHTML=HOME.map(r).join("");
 }
-function toggle(id){if(!need())return;put(id,T[id]?null:{by:ME,at:Date.now()});}
+function toggle(id){if(!need())return;put(id,T[id]?null:{by:BY(),at:Date.now()});}
 /* ---------- Juntos: passport stamps, blind postcards, sealed notes ----------
    sp.st.<city>.<a|b>            {at}        a passport stamp, one per person per city
    sp.pc.<key>.<a|b>             {text,at}   postcard answer; hidden on the other phone until both exist
@@ -1765,7 +1783,7 @@ function addFlight(){
   if(!f||!t||!dl||!al){er.textContent="Fill in both airports and both times.";return;}
   if(fo==null||to==null){er.textContent="I don't know the time zone for "+(fo==null?f:t)+". Pick it from the list under that airport.";return;}
   if(!(flMs(al,to)>flMs(dl,fo))){er.textContent="That arrival is before the departure once the time change is counted. Check the dates.";return;}
-  er.textContent="";put("sp.fl."+Date.now().toString(36)+ME,{n:v("fln").slice(0,20)||f+"–"+t,f:f.slice(0,4),t:t.slice(0,4),dl:dl,al:al,fo:fo,to:to,by:ME,at:Date.now()});
+  er.textContent="";put("sp.fl."+Date.now().toString(36)+ME,{n:v("fln").slice(0,20)||f+"–"+t,f:f.slice(0,4),t:t.slice(0,4),dl:dl,al:al,fo:fo,to:to,by:BY(),at:Date.now()});
   ["fln","flf","flt","fld","fla"].forEach(function(id){$(id).value="";});$("flzf").value="";$("flzt").value="";drawFlights();drawToday();
 }
 /* ---------- extras: today card, been-there, ratings, splash, recap ----------
@@ -2437,8 +2455,8 @@ function drawSalta(){
   h+=gbars(function(p){var n=sjNext(p)-1;return[n/SJN,(n>=SJN?"All 6 cities":n+" of 6")+" · "+sjStars(p)+"★"];});
   h+='<button class="go gold" data-sj="'+Math.min(nx,SJN)+'">'+(nx>SJN?"All six cleared. Replay any city":nx===1?"Start in Madrid":"Continue: "+SJC[nx-1].n)+'</button>';
   /* daily challenge */
-  var w=sjDayWins(),rows=(VIS?["v","a","b"]:["a","b"]).map(function(p){var d=sjDaily(TODAY,p);return'<span class="'+(d?"y":"")+'">'+(p==="v"?"You":esc(NAMES[p]))+": "+(d?sjSecs(d.t):"not yet")+"</span>";}).join("");
-  h+='<div class="sjday"><div><b>Reto del día</b><small>One short new level every day, the same on both phones. Fastest time wins the day.</small><div class="sjdt">'+rows+'</div><small>Days won: '+esc(NAMES.a)+" "+w.a+" · "+esc(NAMES.b)+" "+w.b+'</small></div><button class="go" data-sj="d">'+(sjDaily(TODAY,me)?"Beat it":"Play")+"</button></div>";
+  var w=sjDayWins(),rows=(VIS?["v"]:[]).concat(SIDES()).map(function(p){var d=sjDaily(TODAY,p);return'<span class="'+(d?"y":"")+'">'+(p==="v"?"You":esc(NAMES[p]))+": "+(d?sjSecs(d.t):"not yet")+"</span>";}).join("");
+  h+='<div class="sjday"><div><b>Reto del día</b><small>'+(GRP?"One short new level every day.":"One short new level every day, the same on both phones. Fastest time wins the day.")+'</small><div class="sjdt">'+rows+'</div>'+(GRP?"":'<small>Days won: '+esc(NAMES.a)+" "+w.a+" · "+esc(NAMES.b)+" "+w.b+'</small>')+'</div><button class="go" data-sj="d">'+(sjDaily(TODAY,me)?"Beat it":"Play")+"</button></div>";
   h+='<div class="sjgrid">';
   SJC.slice(0,6).forEach(function(c,i){var L=i+1,d=l[L],open=L<=nx,g=ME&&gdoc("sp.sjg."+L+"."+other());
     h+='<button class="sjlv'+(d?" won":open?" open":"")+'" data-sj="'+L+'"'+(open?"":" disabled")+"><b>"+esc(c.n)+"</b><small>"+(d?"★★★".slice(0,d.s)+'<i>'+"★★★".slice(d.s)+"</i>":open?"play":"locked")+"</small>"+(d?'<span>'+d.c+"/"+d.n+" churros · "+sjTime(d.t)+"</span>":"")+(g&&open?"<span>👻 "+esc(NAMES[other()])+" "+sjSecs(g.t)+"</span>":"")+(ME&&onx===L?'<i class="av '+other()+'">'+esc(NAMES[other()].charAt(0))+"</i>":"")+"</button>";});
@@ -3013,7 +3031,7 @@ function trHtml(){
   h+='<div class="tr-sec"><div class="tr-k rv">Eating their way round</div><h2 class="rv">'+fb.n+" of 16 dishes so far"+(fb.lines?" · "+fb.lines+" bingo line"+(fb.lines>1?"s":""):"")+'</h2><div class="tr-food rv">'+FOOD.map(function(f,j){return'<div class="'+(fb.got[j]?"y":"")+'">'+(fb.got[j]?"✓ ":"")+esc(f[0])+"</div>";}).join("")+"</div></div>";
   /* games */
   var gp=gpoints();
-  h+='<div class="tr-sec"><div class="tr-k rv">Meanwhile, on the coach</div><h2 class="rv">The scoreboard</h2><div class="tr-score rv">'+["a","b"].map(function(p){return'<div><b>'+esc(NAMES[p])+"</b><span>"+gp[p]+" game points</span><span>Ladrillos nivel "+Math.min(bkNext(p),BKN)+"</span><span>¡Salta! "+sjStars(p)+"★</span></div>";}).join("")+'</div><p class="tr-blurb rv">'+(gp.a===gp.b?"Dead level on points. Somebody needs to settle this.":esc(NAMES[gp.a>gp.b?"a":"b"])+" is ahead by "+Math.abs(gp.a-gp.b)+". You can play the same games further down the main page.")+"</p></div>";
+  h+='<div class="tr-sec"><div class="tr-k rv">Meanwhile, on the coach</div><h2 class="rv">The scoreboard</h2><div class="tr-score rv">'+SIDES().map(function(p){return'<div><b>'+esc(NAMES[p])+"</b><span>"+gp[p]+" game points</span><span>Ladrillos nivel "+Math.min(bkNext(p),BKN)+"</span><span>¡Salta! "+sjStars(p)+"★</span></div>";}).join("")+'</div><p class="tr-blurb rv">'+(gp.a===gp.b?"Dead level on points. Somebody needs to settle this.":esc(NAMES[gp.a>gp.b?"a":"b"])+" is ahead by "+Math.abs(gp.a-gp.b)+". You can play the same games further down the main page.")+"</p></div>";
   /* home */
   h+='<div class="tr-leg rv"><i>✈️</i><div><b>'+(TEN?"Barcelona → home":"Barcelona → New York → Raleigh")+'</b><span>Wednesday, Dec 2</span></div></div>';
   h+='<div class="tr-end"><canvas class="tr-cv" data-scene="6"></canvas><div class="tr-covtx"><div class="tr-eye">'+(dn>11?"Fin":"To be continued")+"</div><h2>"+(dn>11?"That's a wrap":dn<1?"It all starts soon":"Home in "+Math.max(0,11-dn)+" day"+(11-dn===1?"":"s"))+'</h2><p>'+(dn>11?"Eleven days, six cities, and a lot of ham.":"This tour fills in as they go: photos, stamps and notes appear in each city.")+'</p><button class="tr-play" id="trclose2">Back to the live page</button><button class="tr-ghost" id="trshare">Share this tour</button></div></div>';
@@ -3078,7 +3096,16 @@ document.addEventListener("click",function(e){
 });
 ["touchstart","wheel"].forEach(function(n){document.addEventListener(n,function(e){if(TR&&TR.auto&&!e.target.closest("#trplay,#trauto"))trAuto(false);},{passive:true});});
 window.addEventListener("hashchange",function(){if(location.hash==="#tour"&&!TR)trOpen();});
+/* ---------- QR codes: show any of the links full-size so another phone can scan it off this screen ---------- */
+function qrLoad(cb){if(window.qrcode)return cb();var sc=document.createElement("script");sc.src="/qr.js";sc.onload=cb;sc.onerror=function(){toast("Couldn't load the QR code. Check your connection.");};document.head.appendChild(sc);}
+function qrSvg(text){var q=qrcode(0,"M");q.addData(text);q.make();var n=q.getModuleCount(),d="";for(var r=0;r<n;r++)for(var c=0;c<n;c++)if(q.isDark(r,c))d+="M"+(c+4)+" "+(r+4)+"h1v1h-1z";
+  return'<svg class="qr" viewBox="0 0 '+(n+8)+" "+(n+8)+'" shape-rendering="crispEdges" role="img" aria-label="QR code"><rect width="100%" height="100%" fill="#fff"/><path d="'+d+'" fill="#000"/></svg>';}
+function qrSheet(title,url,note){qrLoad(function(){sheet("<h2>"+esc(title)+"</h2>"+qrSvg(url)+'<p class="lead" style="text-align:center">'+esc(note||"")+'</p><div class="qru">'+esc(url.replace(/^https?:\/\//,""))+'</div><button class="ghost" id="shclose">Close</button>');});}
+document.addEventListener("click",function(e){var b=e.target.closest("[data-qr]");if(!b)return;var u=$(b.getAttribute("data-qr")).value;if(!u)return;
+  if(b.getAttribute("data-qr")==="splink"){var c=(SETT.trip&&SETT.trip.code)||(SETT.__site||{}).code||"";if(c)u+="?c="+encodeURIComponent(c);}
+  qrSheet(b.getAttribute("data-qrt"),u,b.getAttribute("data-qrn"));});
 /* ---------- other couples' spaces (our Prep tab): set the group code, share the sign-up link, see who has joined ---------- */
+function spn(x){var p=x.people||[x.names.a,x.names.b];return p.length<2?p[0]:p.slice(0,-1).join(", ")+" & "+p[p.length-1];}
 function drawSpaces(){
   if(TEN||VIS||!$("spcard"))return;
   var ts=SETT.__site||{};$("splink").value=(ts.url||location.origin)+"/join";
@@ -3086,7 +3113,7 @@ function drawSpaces(){
   if(document.activeElement!==$("spcode"))$("spcode").value=(SETT.trip&&SETT.trip.code)||"";
   if(NET!=="ok")return;
   fetch("/api/spaces",{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){
-    $("splist").innerHTML=j.spaces.length?j.spaces.map(function(x){return'<div class="sprow"><b>'+esc(x.names.a)+" &amp; "+esc(x.names.b)+"</b><small>"+x.photos+" photo"+(x.photos===1?"":"s")+'</small><button class="sprs" data-sprs="'+x.sid+'" data-spn="'+esc(x.names.a+" & "+x.names.b)+'">Reset password</button><button data-spdel="'+x.sid+'" data-spn="'+esc(x.names.a+" & "+x.names.b)+'" aria-label="Remove">×</button></div>';}).join(""):'<div class="dmeta">Nobody yet.</div>';
+    $("splist").innerHTML=j.spaces.length?j.spaces.map(function(x){return'<div class="sprow"><b>'+esc(spn(x))+"</b><small>"+x.photos+" photo"+(x.photos===1?"":"s")+'</small><button class="sprs" data-sprs="'+x.sid+'" data-spn="'+esc(spn(x))+'">Reset password</button><button data-spdel="'+x.sid+'" data-spn="'+esc(spn(x))+'" aria-label="Remove">×</button></div>';}).join(""):'<div class="dmeta">Nobody yet.</div>';
   }).catch(function(){});
 }
 document.addEventListener("click",function(e){
@@ -3099,7 +3126,7 @@ document.addEventListener("click",function(e){
       sheet("<h2>Temporary password</h2><p class=\"lead\">For "+esc(nm)+". Tell them this, and to change it afterwards: Prep tab, Your space, Change your password.</p><div class=\"temppw\">"+esc(j.pw)+"</div><button class=\"ghost\" id=\"shclose\">Close</button>");
     }).catch(function(j){toast((j&&j.error)||"Couldn't reset. Try again.");});return;}
   if(t.id==="tenpwgo"){var np=$("tenpw").value;if(np.length<4){toast("Pick a password of at least 4 characters.");return;}
-    fetch(API+"/password",{method:"PUT",headers:{"content-type":"application/json"},body:JSON.stringify({pw:np})}).then(function(r){if(!r.ok)throw 0;$("tenpw").value="";toast("Password changed. Use it on your partner's phone too.");}).catch(function(){toast("Couldn't change it. Try again.");});return;}
+    fetch(API+"/password",{method:"PUT",headers:{"content-type":"application/json"},body:JSON.stringify({pw:np})}).then(function(r){if(!r.ok)throw 0;$("tenpw").value="";toast("Password changed. Use it on the other phones too.");}).catch(function(){toast("Couldn't change it. Try again.");});return;}
   var d=t.closest("[data-spdel]");if(d&&confirm("Remove "+d.getAttribute("data-spn")+"'s space? Their photos and notes are deleted for good.")){fetch("/api/spaces/"+d.getAttribute("data-spdel"),{method:"DELETE"}).then(function(){drawSpaces();});}
 });
 /* ---------- phone niceties: pull to refresh, swipe between days ---------- */
@@ -3180,7 +3207,7 @@ function uploadPhotos(files){
     var f=list.shift();prog("Adding photo "+(n+bad+1)+" of "+(n+bad+1+list.length)+"…");
     Promise.all([shrink(f,1600,.82),shrink(f,480,.72)]).then(function(r){
       var id=Date.now().toString(36)+ME+Math.random().toString(36).slice(2,6);
-      return fetch(API+"/photo",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({id:id,full:r[0].d,thumb:r[1].d,meta:{day:day,city:city,cap:cap,pub:pub,by:ME,w:r[0].w,h:r[0].h}})}).then(function(x){if(!x.ok)throw 0;return x.json();}).then(function(j){T["sp.ph."+id]=j.meta;n++;});
+      return fetch(API+"/photo",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({id:id,full:r[0].d,thumb:r[1].d,meta:{day:day,city:city,cap:cap,pub:pub,by:BY(),w:r[0].w,h:r[0].h}})}).then(function(x){if(!x.ok)throw 0;return x.json();}).then(function(j){T["sp.ph."+id]=j.meta;n++;});
     }).catch(function(){bad++;}).then(next);
   })();
 }
@@ -3234,7 +3261,7 @@ function socHtml(tid){
 function socRefresh(tid){[].forEach.call(document.querySelectorAll('[data-soc="'+tid+'"]'),function(el){el.outerHTML=socHtml(tid);});}
 function socSend(tid){
   var tx=$("ctext"),v=tx?tx.value.trim():"";if(!v)return;
-  if(!VIS){if(!need())return;put("sp.vc."+tid+"."+Date.now().toString(36)+ME,{name:NAMES[ME],by:ME,text:v.slice(0,300),at:Date.now()});SOC=null;socRefresh(tid);return;}
+  if(!VIS){if(!need())return;put("sp.vc."+tid+"."+Date.now().toString(36)+ME,{name:NAMES[ME],by:BY(),text:v.slice(0,300),at:Date.now()});SOC=null;socRefresh(tid);return;}
   var nm=($("cname").value||"").trim();if(!nm){$("cname").focus();toast("Add your name so they know who it's from");return;}
   VNAME=nm.slice(0,40);lsSet("spain26-vname",VNAME);
   fetch(API+"/visit/comment",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({tid:tid,name:VNAME,text:v,vid:VID})}).then(function(r){if(r.status===429)throw"slow";if(!r.ok)throw 0;return r.json();}).then(function(j){T[j.id]=j.doc;SOC=null;socRefresh(tid);toast("Comment posted");}).catch(function(e){toast(e==="slow"?"That's a lot of comments. Try again later.":"Couldn't post. Check your connection.");});
@@ -3385,7 +3412,7 @@ function drawUpdates(){
   u.forEach(function(x){var w=new Date(x.d.at||0).toLocaleString([],{weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
     h+='<div class="upd">'+av(x.d.by)+"<div><p>"+esc(x.d.text)+"</p><small>"+esc(NAMES[x.d.by]||"")+" · "+w+"</small>"+socHtml("pub."+x.id.slice(7))+"</div>"+(VIS?"":'<button class="x" data-delup="'+x.id+'" aria-label="Delete update">×</button>')+"</div>";});
   el.innerHTML=h||'<div class="dmeta">'+(VIS?"No updates yet. Check back once they are on the road.":"Nothing posted yet.")+"</div>";
-  $("updlead").textContent=VIS?"Notes from "+NAMES.a+" and "+NAMES.b+" along the way. Tap ♡ to like or 💬 to leave them a comment. This page refreshes itself every minute.":"Short notes for family and friends. Anyone with the visitors link can read these, like them and comment.";
+  $("updlead").textContent=VIS?"Notes from "+(GRP?NAMES.a:NAMES.a+" and "+NAMES.b)+" along the way. Tap ♡ to like or 💬 to leave them a comment. This page refreshes itself every minute.":"Short notes for family and friends. Anyone with the visitors link can read these, like them and comment.";
   if(!VIS&&$("updlink"))$("updlink").value=location.origin+BASE+"/follow";if(!VIS&&$("tenlink"))$("tenlink").value=location.origin+BASE;
 }
 function drawVis(){
@@ -3398,7 +3425,7 @@ function drawVis(){
   $("vdone").innerHTML=(h||'<div class="dmeta">Places they tick off will show up here.</div>')+(gp.n?'<div class="dmeta" style="margin-top:12px">Game score so far: '+esc(NAMES.a)+" "+gp.a+", "+esc(NAMES.b)+" "+gp.b+".</div>":"");
 }
 document.addEventListener("click",function(e){
-  if(e.target.id==="updpost"){if(!need())return;var v=$("updtx").value.trim();if(!v)return;put("sp.pub."+Date.now().toString(36)+ME,{text:v.slice(0,400),by:ME,at:Date.now()});$("updtx").value="";drawUpdates();toast("Posted for visitors");return;}
+  if(e.target.id==="updpost"){if(!need())return;var v=$("updtx").value.trim();if(!v)return;put("sp.pub."+Date.now().toString(36)+ME,{text:v.slice(0,400),by:BY(),at:Date.now()});$("updtx").value="";drawUpdates();toast("Posted for visitors");return;}
   var du=e.target.closest("[data-delup]");if(du){if(need()){put(du.getAttribute("data-delup"),null);drawUpdates();}return;}
   if(e.target.id==="updcopy"){var u=$("updlink").value;try{navigator.clipboard.writeText(u).then(function(){toast("Link copied");},function(){$("updlink").select();toast("Press and hold the link to copy");});}catch(x){$("updlink").select();toast("Press and hold the link to copy");}}
 });
@@ -3454,10 +3481,10 @@ function drawMaps(){
   h+='<div class="lab">1 · Save each city in Google Maps</div>';
   h+='<p class="lead" style="margin:0 0 4px">Do this on Wi-Fi before you go. A saved city works with no data: the map, your blue dot, searching for places and driving directions. Each phone needs its own copy.</p>';
   h+='<ol class="msteps"><li>Tap <b>Open</b>. Google Maps shows the city.</li><li>On the card at the bottom, swipe right to <b>More</b> (⋯), tap <b>Download offline map</b>, then <b>Download</b>.</li><li>Come back here and tap your name.</li></ol>';
-  h+='<div class="dmeta" style="margin:2px 0 6px">'+esc(NAMES.a)+"'s phone: "+cnt.a+' of 6 · '+esc(NAMES.b)+"'s phone: "+cnt.b+" of 6</div>";
+  h+='<div class="dmeta" style="margin:2px 0 6px">'+(GRP?"Saved: "+cnt.a+" of 6":esc(NAMES.a)+"'s phone: "+cnt.a+' of 6 · '+esc(NAMES.b)+"'s phone: "+cnt.b+" of 6")+"</div>";
   STOPS.forEach(function(s){
     var c=slug(s[0]);
-    h+='<div class="omr"><div class="nm">'+esc(s[0])+'</div>'+["a","b"].map(function(p){var y=!!T["sp.om."+c+"."+p],me=p===ME;return'<button class="omt'+(y?" y":"")+(me?" me":"")+'"'+(me?' data-om="'+c+'"':' tabindex="-1"')+'>'+(y?"✓ ":"")+esc(NAMES[p])+"</button>";}).join("")+'<a class="pill" href="'+gmq(s[0]+", Spain")+'" target="_blank" rel="noopener">Open ↗</a></div>';
+    h+='<div class="omr"><div class="nm">'+esc(s[0])+'</div>'+SIDES().map(function(p){var y=!!T["sp.om."+c+"."+p],me=p===ME;return'<button class="omt'+(y?" y":"")+(me?" me":"")+'"'+(me?' data-om="'+c+'"':' tabindex="-1"')+'>'+(y?"✓ ":"")+(GRP?"Saved":esc(NAMES[p]))+"</button>";}).join("")+'<a class="pill" href="'+gmq(s[0]+", Spain")+'" target="_blank" rel="noopener">Open ↗</a></div>';
   });
   /* 2. every place, by city */
   h+='<div class="lab">2 · Every place we\'re going</div>';
@@ -3546,14 +3573,14 @@ document.addEventListener("click",function(e){
   if(b.hasAttribute("data-find")){var p=FINDS[+b.getAttribute("data-find")];if(!p)return;askHeading().then(function(){openFind(p);});return;}
   if(b.hasAttribute("data-pinh")){if(!need())return;var nm=b.getAttribute("data-pinh"),city=b.getAttribute("data-city"),had=hpin(nm);
     if(had&&!confirm("Re-pin "+nm+" to where you're standing now?"))return;
-    gps(function(c){put("sp.pin.h-"+slug(nm),{name:nm,city:city,lat:+c.latitude.toFixed(6),lng:+c.longitude.toFixed(6),acc:Math.round(c.accuracy||0),by:ME,at:Date.now()});toast("Hotel pinned. Back to the hotel works from anywhere now.");drawMaps();});return;}
+    gps(function(c){put("sp.pin.h-"+slug(nm),{name:nm,city:city,lat:+c.latitude.toFixed(6),lng:+c.longitude.toFixed(6),acc:Math.round(c.accuracy||0),by:BY(),at:Date.now()});toast("Hotel pinned. Back to the hotel works from anywhere now.");drawMaps();});return;}
   if(b.hasAttribute("data-pinc")){if(!need())return;pinSheet(b.getAttribute("data-pinc"));return;}
   if(b.hasAttribute("data-unpin")){var pid=b.getAttribute("data-unpin"),pp=T[pid];if(pp&&confirm("Remove the pin "+(pp.name||"")+"?")){put(pid,null);drawMaps();}return;}
   if(b.id==="pinsave"){var nm2=($("pinnm").value||"").trim().slice(0,60)||"Pinned spot",city2=b.getAttribute("data-city");b.disabled=true;b.textContent="Getting your location…";
-    navigator.geolocation?navigator.geolocation.getCurrentPosition(function(pos){var c=pos.coords;put("sp.pin.c-"+Date.now().toString(36),{name:nm2,city:city2,lat:+c.latitude.toFixed(6),lng:+c.longitude.toFixed(6),acc:Math.round(c.accuracy||0),by:ME,at:Date.now()});closeSheet();toast("Pinned "+nm2);drawMaps();},function(er){b.disabled=false;b.textContent="Pin it";toast(er&&er.code===1?"Location is off for this page. Allow it in Settings, then try again.":"Couldn't get a GPS fix. Try again outside.");},{enableHighAccuracy:true,timeout:20000,maximumAge:0}):toast("This phone can't share its location here.");}
+    navigator.geolocation?navigator.geolocation.getCurrentPosition(function(pos){var c=pos.coords;put("sp.pin.c-"+Date.now().toString(36),{name:nm2,city:city2,lat:+c.latitude.toFixed(6),lng:+c.longitude.toFixed(6),acc:Math.round(c.accuracy||0),by:BY(),at:Date.now()});closeSheet();toast("Pinned "+nm2);drawMaps();},function(er){b.disabled=false;b.textContent="Pin it";toast(er&&er.code===1?"Location is off for this page. Allow it in Settings, then try again.":"Couldn't get a GPS fix. Try again outside.");},{enableHighAccuracy:true,timeout:20000,maximumAge:0}):toast("This phone can't share its location here.");}
 });
 function drawAll(){
-  $("mebtn").innerHTML=ME?av(ME)+esc(NAMES[ME]):"Who's this?";
+  $("mebtn").innerHTML=ME?av(BY())+esc(NAMES[BY()]):"Who's this?";
   if(TAB==="trip"){drawUpdates();drawPhotos();if(VIS){drawVis();drawVDays();drawNow();drawBingo();drawLevels();drawSalta();drawPaint();}drawToday();drawFlights();drawAllBooked();drawPicks();drawMaps();}
   else if(TAB==="days"){drawChips();drawBooked();drawIdeas();syncNote();drawRate();drawDayPhotos();}
   else if(TAB==="pack")drawPack();
@@ -3577,14 +3604,14 @@ $("tabs").addEventListener("click",function(e){var b=e.target.closest("button");
 $("chips").addEventListener("click",function(e){var b=e.target.closest(".chip");if(b)setDay(+b.getAttribute("data-n"));});
 $("day").addEventListener("click",function(e){
   var okb=e.target.closest("[data-ok]");
-  if(okb){if(!need())return;var di="sp.dn."+UI.day+"."+okb.getAttribute("data-ok");put(di,T[di]?null:{by:ME,at:Date.now()});drawIdeas();return;}
+  if(okb){if(!need())return;var di="sp.dn."+UI.day+"."+okb.getAttribute("data-ok");put(di,T[di]?null:{by:BY(),at:Date.now()});drawIdeas();return;}
   var rtb=e.target.closest("[data-rate]");
   if(rtb){if(!need())return;put("sp.rt."+UI.day+"."+ME,{v:+rtb.getAttribute("data-rate"),at:Date.now()});drawRate();return;}
   var x=e.target.closest("[data-x]");
-  if(x){if(!need())return;put("sp.no."+UI.day+"."+x.getAttribute("data-x"),{by:ME,at:Date.now()});drawIdeas();drawChips();return;}
+  if(x){if(!need())return;put("sp.no."+UI.day+"."+x.getAttribute("data-x"),{by:BY(),at:Date.now()});drawIdeas();drawChips();return;}
   var rs=e.target.closest("[data-rs]");
   if(rs){if(!need())return;put("sp.no."+UI.day+"."+rs.getAttribute("data-rs"),null);drawIdeas();drawChips();return;}
-  if(e.target.id==="morebtn"){if(!need())return;spare(UI.day).slice(0,3).forEach(function(i){put("sp.add."+UI.day+"."+i,{by:ME,at:Date.now()});});drawIdeas();return;}
+  if(e.target.id==="morebtn"){if(!need())return;spare(UI.day).slice(0,3).forEach(function(i){put("sp.add."+UI.day+"."+i,{by:BY(),at:Date.now()});});drawIdeas();return;}
   if(e.target.id==="gonebtn"){showGone=!showGone;drawIdeas();return;}
   var b=e.target.closest(".idea");
   if(b){if(!need())return;var id=sid(UI.day,+b.getAttribute("data-i"),ME);put(id,T[id]?null:{at:Date.now()});drawIdeas();drawChips();return;}
@@ -3611,7 +3638,7 @@ $("cats").addEventListener("click",function(e){
 function addItem(){
   var v=$("addtx").value.trim();if(!v||!need())return;
   var s=slug(v);if(s==="x")s="x"+Date.now().toString(36);
-  var id="sp.cu."+UI.who+"."+s;if(!T[id])put(id,{text:v.slice(0,60),by:ME,at:Date.now()});
+  var id="sp.cu."+UI.who+"."+s;if(!T[id])put(id,{text:v.slice(0,60),by:BY(),at:Date.now()});
   $("addtx").value="";drawPack();
 }
 $("addbtn").addEventListener("click",addItem);
