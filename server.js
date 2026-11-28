@@ -383,6 +383,30 @@ function tryOk(req, what, max) {
   a.push(now); tryHits.set(k, a); if (tryHits.size > 5000) tryHits.clear(); return true;
 }
 function cleanName(v) { return String(v || '').replace(/\s+/g, ' ').trim().slice(0, 20); }
+function spacesList() { return Object.keys(DB.spaces).map(sid => { const ks = scope(sid).keys(); return { sid, names: DB.spaces[sid].names, at: DB.spaces[sid].at, photos: ks.filter(k => k.startsWith('sp.ph.')).length }; }).sort((x, y) => x.at - y.at); }
+// forgotten password: a short temporary one we can read out to them. Signed-in phones are signed out, since the cookie is tied to the password.
+async function spaceReset(sid) {
+  const words = ['sol', 'mar', 'luna', 'playa', 'olivo', 'tapas', 'plaza', 'arroz'];
+  const pw = words[crypto.randomInt(words.length)] + String(crypto.randomInt(100000)).padStart(5, '0');
+  await spaceSetPw(sid, pw); return pw;
+}
+async function spaceSetPw(sid, pw) { const salt = crypto.randomBytes(12).toString('base64url'); await storePut('spaces', sid, Object.assign({}, DB.spaces[sid], { salt, hash: pwHash(pw, salt) })); }
+// When the spaces live on a separate trip site, Home Team manages them over HTTP. Both services hold the same DATABASE_URL, which is the shared secret.
+const ADMIN_TOK = process.env.DATABASE_URL ? crypto.createHmac('sha256', 'trip-admin').update(process.env.DATABASE_URL).digest('hex') : '';
+function adminOk(req) { const g = Buffer.from(String(req.headers['x-trip-admin'] || '')), w = Buffer.from(ADMIN_TOK); return !!ADMIN_TOK && g.length === w.length && crypto.timingSafeEqual(g, w); }
+async function spacesAdmin(m, sub) {   // sub: '' | '/<sid>' | '/<sid>/reset'  ->  [status, body]
+  if (sub === '' && m === 'GET') return [200, { spaces: spacesList() }];
+  const mm = /^\/([a-z0-9]{8})(\/reset)?$/.exec(sub); if (!mm) return [404, { error: 'not found' }];
+  if (!DB.spaces[mm[1]]) return [404, { error: 'not found' }];
+  if (!mm[2] && m === 'DELETE') { await spaceDelete(mm[1]); return [200, { ok: true }]; }
+  if (mm[2] && m === 'POST') return [200, { ok: true, pw: await spaceReset(mm[1]) }];
+  return [404, { error: 'not found' }];
+}
+async function spacesRemote(m, sub) {
+  if (!ADMIN_TOK) return [200, { spaces: [], remote: true }];
+  try { const r = await fetch(TRIP_SITE_URL + '/api/admin/spaces' + sub, { method: m, headers: { 'x-trip-admin': ADMIN_TOK }, signal: AbortSignal.timeout(20000) }); return [r.status, await r.json()]; }
+  catch (e) { return [502, { error: 'The trip site did not answer. Try again in a minute.' }]; }
+}
 async function spaceDelete(sid) {
   const sc = scope(sid);
   for (const id of sc.keys()) { if (id.startsWith('sp.ph.')) await photoDel(sc.pk(id.slice(6))).catch(() => {}); await storeDel('tsp', sid + '~' + id); }
@@ -396,7 +420,7 @@ async function handle(req, res) {
   if (tripSite) {
     // only the sign-up page, the spaces, and the files they need; nothing of Home Team is reachable here
     if (p === '/' || p === '/index.html') { res.writeHead(302, { location: '/join' }); return res.end(); }
-    const okPage = p === '/join' || p === '/healthz' || p === '/api/find' || /^\/t\/[a-z0-9]{8}(\/follow)?\/?$/.test(p) || p === '/api/join' || p.startsWith('/api/t/') || (/^\/[A-Za-z0-9._-]+\.(png|jpg|svg|ico|webmanifest|woff2?)$/.test(p));
+    const okPage = p === '/join' || p === '/healthz' || p === '/api/find' || /^\/t\/[a-z0-9]{8}(\/follow)?\/?$/.test(p) || p === '/api/join' || p.startsWith('/api/t/') || p.startsWith('/api/admin/spaces') || (/^\/[A-Za-z0-9._-]+\.(png|jpg|svg|ico|webmanifest|woff2?)$/.test(p));
     if (!okPage) return send(res, 404, { error: 'not found' });
   } else if (TRIP_REMOTE && (p === '/join' || /^\/t\//.test(p))) { res.writeHead(302, { location: TRIP_SITE_URL + p }); return res.end(); }
   else if (TRIP_REMOTE && (p === '/api/join' || p === '/api/find' || p.startsWith('/api/t/'))) return send(res, 404, { error: 'not found' });
@@ -435,6 +459,7 @@ async function handle(req, res) {
     const secure = (req.headers['x-forwarded-proto'] || '').includes('https') ? '; Secure' : '';
     return send(res, 200, { ok: true, sid: hit }, { 'set-cookie': 'hts_' + hit + '=' + spaceCookie(hit) + '; Path=/; Max-Age=' + 60 * 86400 + '; HttpOnly; SameSite=Lax' + secure });
   }
+  if (p.startsWith('/api/admin/spaces')) { if (TRIP_REMOTE || !adminOk(req)) return send(res, 404, { error: 'not found' }); const r = await spacesAdmin(m, p.slice(17)); return send(res, r[0], r[1], { 'cache-control': 'no-store' }); }
   const tm = /^\/api\/t\/([a-z0-9]{8})(\/.*)$/.exec(p);
   if (tm) {
     const sid = tm[1], sub = tm[2], sp = DB.spaces[sid];
@@ -456,6 +481,13 @@ async function handle(req, res) {
       const a = cleanName(b.a), bn = cleanName(b.b); if (!a || !bn) return send(res, 400, { error: 'need both names' });
       await storePut('spaces', sid, Object.assign({}, sp, { names: { a, b: bn } })); tbroadcast(sid, { t: 'names', names: { a, b: bn } });
       return send(res, 200, { ok: true });
+    }
+    if (sub === '/password' && m === 'PUT') {   // already signed in, so no old password is asked: this is also how a temporary one gets replaced
+      let b; try { b = await readJson(req, 1024); } catch (e) { return send(res, 400, { error: e.message }); }
+      const pw = String(b.pw || ''); if (pw.length < 4 || pw.length > 60) return send(res, 400, { error: 'Pick a password of at least 4 characters.' });
+      await spaceSetPw(sid, pw);
+      const secure = (req.headers['x-forwarded-proto'] || '').includes('https') ? '; Secure' : '';
+      return send(res, 200, { ok: true }, { 'set-cookie': 'hts_' + sid + '=' + spaceCookie(sid) + '; Path=/; Max-Age=' + 60 * 86400 + '; HttpOnly; SameSite=Lax' + secure });
     }
     if (sub === '/events' && m === 'GET') {
       res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-cache, no-transform', connection: 'keep-alive', 'x-accel-buffering': 'no' });
@@ -505,13 +537,7 @@ async function handle(req, res) {
     }
     if (await tripAuthed(req, res, m, p.slice(4), scope(''))) return;
     // who has joined: names and counts only, never their photos or notes
-    if (p === '/api/spaces' && m === 'GET') {
-      if (TRIP_REMOTE) return send(res, 200, { spaces: [], remote: true });
-      const out = Object.keys(DB.spaces).map(sid => { const ks = scope(sid).keys(); return { sid, names: DB.spaces[sid].names, at: DB.spaces[sid].at, photos: ks.filter(k => k.startsWith('sp.ph.')).length }; }).sort((x, y) => x.at - y.at);
-      return send(res, 200, { spaces: out });
-    }
-    const sdel = /^\/api\/spaces\/([a-z0-9]{8})$/.exec(p);
-    if (sdel && m === 'DELETE') { if (!DB.spaces[sdel[1]]) return send(res, 404, { error: 'not found' }); await spaceDelete(sdel[1]); return send(res, 200, { ok: true }); }
+    if (p === '/api/spaces' || p.startsWith('/api/spaces/')) { const r = await (TRIP_REMOTE ? spacesRemote : spacesAdmin)(m, p.slice(11)); return send(res, r[0], r[1], { 'cache-control': 'no-store' }); }
     if (p === '/api/place' && m === 'GET') {
       // follows a Google Maps share link (maps.app.goo.gl/…) to the full URL and reads the place name from it
       const out = await resolvePlace(url.searchParams.get('url') || '');
