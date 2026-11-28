@@ -23,12 +23,24 @@ if (process.argv.includes('--vapid')) { push.generateVapid(); process.exit(0); }
 
 const PORT = Number(process.env.PORT) || 3000;
 const KEY = (process.env.HOME_TEAM_KEY || '').trim();
-const SECRET = KEY ? crypto.createHash('sha256').update('home-team-cookie:' + KEY).digest() : crypto.randomBytes(32);
+// The trip site: where the other couples' spaces live, under an easier name than Home Team's.
+//   TRIP_ONLY=1        this whole service is the trip site (a second Render service on the same repo; no Home Team here)
+//   TRIP_HOSTS=a,b     hostnames that show the trip site when this one service answers to several (a custom domain)
+//   TRIP_SITE_URL      on the Home Team service: the trip site's address, used for the link we hand out
+//   TRIP_GROUP_CODE    the sign-up code, when it isn't set from our Prep tab (needed on a TRIP_ONLY service)
+const TRIP_ONLY = /^(1|true|yes)$/i.test(process.env.TRIP_ONLY || '');
+const TRIP_HOSTS = (process.env.TRIP_HOSTS || '').toLowerCase().split(',').map(x => x.trim()).filter(Boolean);
+const TRIP_SITE_URL = (process.env.TRIP_SITE_URL || '').replace(/\/$/, '');
+const TRIP_REMOTE = !TRIP_ONLY && !!TRIP_SITE_URL && !TRIP_HOSTS.includes(TRIP_SITE_URL.replace(/^https?:\/\//, '').toLowerCase()); // spaces live on another service
+const SECRET = KEY ? crypto.createHash('sha256').update('home-team-cookie:' + KEY).digest()
+  : process.env.DATABASE_URL ? crypto.createHash('sha256').update('trip-cookie:' + process.env.DATABASE_URL).digest() : crypto.randomBytes(32);
 const DATA_FILE = process.env.HOME_TEAM_DATA_FILE || path.join(__dirname, 'data', 'home-team.json');
 const APP_URL = (process.env.APP_URL || '').replace(/\/$/, '');
 const TZ = process.env.TZ || 'America/New_York';
 const PUBLIC = path.join(__dirname, 'public');
-const COLLS = ['items', 'projects', 'grocery', 'weeks', 'settings', 'feed', 'push', 'chores', 'cards', 'bounties', 'quests', 'seasons', 'trip'];
+const COLLS = ['items', 'projects', 'grocery', 'weeks', 'settings', 'feed', 'push', 'chores', 'cards', 'bounties', 'quests', 'seasons', 'trip', 'spaces', 'tsp'];
+const PRIVATE_COLLS = ['push', 'spaces', 'tsp'];
+const groupCode = () => String(process.env.TRIP_GROUP_CODE || (DB.settings && DB.settings.trip && DB.settings.trip.code) || '').trim().toLowerCase(); // never sent to the Home Team app: device keys, and the other couples' trip spaces
 const ID_RE = /^[A-Za-z0-9_.:@+~-]{1,80}$/;
 const VERSION = '2.2.0';
 /* BUILD changes whenever index.html or sw.js changes; clients compare it to reload stale copies. */
@@ -44,22 +56,25 @@ async function storeInit() {
     const { Pool } = require('pg');
     pool = new Pool({ connectionString: process.env.DATABASE_URL, ssl: /localhost|127\.0\.0\.1/.test(process.env.DATABASE_URL) ? false : { rejectUnauthorized: false }, max: 4, connectionTimeoutMillis: 8000, idleTimeoutMillis: 30000, keepAlive: true, keepAliveInitialDelayMillis: 10000 });
     await pool.query('CREATE TABLE IF NOT EXISTS ht_docs (coll text NOT NULL, id text NOT NULL, data jsonb NOT NULL, updated_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY (coll, id))');
-    const r = await pool.query('SELECT coll, id, data FROM ht_docs');
+    // a trip-only service shares the database but reads and writes nothing except the spaces
+    const r = await pool.query('SELECT coll, id, data FROM ht_docs' + (TRIP_ONLY ? " WHERE coll IN ('spaces', 'tsp')" : ''));
     r.rows.forEach(row => { if (DB[row.coll]) DB[row.coll][row.id] = row.data; });
     console.log('[store] postgres, ' + r.rowCount + ' docs');
   } else {
-    try { const j = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8')); COLLS.forEach(c => { if (j[c]) DB[c] = j[c]; }); console.log('[store] file ' + DATA_FILE); }
+    try { const j = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8')); COLLS.forEach(c => { if (j[c] && (!TRIP_ONLY || c === 'spaces' || c === 'tsp')) DB[c] = j[c]; }); console.log('[store] file ' + DATA_FILE); }
     catch (e) { console.log('[store] file ' + DATA_FILE + ' (new)'); }
     if (!process.env.HOME_TEAM_DATA_FILE) console.warn('[store] no DATABASE_URL and no HOME_TEAM_DATA_FILE: on Render without a disk the board is wiped on every deploy');
   }
 }
 async function storePut(coll, id, data) {
   DB[coll][id] = data;
+  if (TRIP_ONLY && coll !== 'spaces' && coll !== 'tsp') return;
   if (pool) await pool.query('INSERT INTO ht_docs (coll, id, data, updated_at) VALUES ($1, $2, $3, now()) ON CONFLICT (coll, id) DO UPDATE SET data = EXCLUDED.data, updated_at = now()', [coll, id, JSON.stringify(data)]);
   else fileSave();
 }
 async function storeDel(coll, id) {
   delete DB[coll][id];
+  if (TRIP_ONLY && coll !== 'spaces' && coll !== 'tsp') return;
   if (pool) await pool.query('DELETE FROM ht_docs WHERE coll = $1 AND id = $2', [coll, id]);
   else fileSave();
 }
@@ -100,9 +115,9 @@ function visitOk(req) {
   const a = (visitHits.get(ip) || []).filter(t => now - t < 3600e3); if (a.length >= 60) return false;
   a.push(now); visitHits.set(ip, a); if (visitHits.size > 5000) visitHits.clear(); return true;
 }
-function visitTarget(tid) {
+function visitTarget(tid, sc) {
   const mm = /^(pub|ph)\.([A-Za-z0-9]{4,40})$/.exec(String(tid || '')); if (!mm) return null;
-  const d = DB.trip['sp.' + mm[1] + '.' + mm[2]]; if (!d || (mm[1] === 'ph' && d.pub !== true)) return null; return mm[0];
+  const d = sc.get('sp.' + mm[1] + '.' + mm[2]); if (!d || (mm[1] === 'ph' && d.pub !== true)) return null; return mm[0];
 }
 const isJpeg = b => b.length > 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff;
 
@@ -145,7 +160,10 @@ function serveStatic(req, res, p) {
     const ext = path.extname(file);
     const fresh = ext === '.html' || file.endsWith('sw.js') || file.endsWith('manifest.json');
     res.writeHead(200, { 'content-type': MIME[ext] || 'application/octet-stream', 'cache-control': fresh ? 'no-cache, must-revalidate' : 'public, max-age=86400' });
-    res.end(ext === '.html' ? Buffer.from(data.toString('utf8').split('__HT_BUILD__').join(BUILD)) : data);
+    if (ext !== '.html') return res.end(data);
+    // link previews must point at the site the page was opened on, not always at Home Team
+    const host = String(req.headers.host || ''), origin = ((req.headers['x-forwarded-proto'] || '').includes('https') || !/^(localhost|127\.)/.test(host) ? 'https://' : 'http://') + host;
+    res.end(Buffer.from(data.toString('utf8').split('__HT_BUILD__').join(BUILD).split('https://hometeam-osws.onrender.com').join(host ? origin : 'https://hometeam-osws.onrender.com')));
   });
 }
 const pad = n => String(n).padStart(2, '0');
@@ -267,9 +285,145 @@ function resyncFuture() {
 }
 
 /* ---------- router ---------- */
+/* ---------- trip spaces ----------
+   Our own Spain trip lives in DB.trip. Every other couple on the tour gets a "space": a record in DB.spaces
+   ({names, salt, hash, at}) and its docs in DB.tsp under "<sid>~<doc id>". A scope hides that difference, so the
+   same handlers serve both and nothing can cross from one space to another. Photos are stored under sid + id. */
+const SID_RE = /^[a-z0-9]{8}$/;
+const tclients = new Map();
+function tbroadcast(sid, obj) { const set = tclients.get(sid); if (!set) return; const line = 'data: ' + JSON.stringify(obj) + '\n\n'; set.forEach(res => { try { res.write(line); } catch (e) {} }); }
+setInterval(() => tclients.forEach(set => set.forEach(res => { try { res.write(': ping\n\n'); } catch (e) {} })), 25000).unref();
+function scope(sid) {
+  if (!sid) return { sid: '', get: id => DB.trip[id], keys: () => Object.keys(DB.trip), names, pk: id => id, maxPh: 800,
+    put: async (id, d) => { await storePut('trip', id, d); broadcast({ t: 'doc', coll: 'trip', id, data: d }); },
+    del: async id => { await storeDel('trip', id); broadcast({ t: 'doc', coll: 'trip', id, data: null }); } };
+  const pre = sid + '~';
+  return { sid, get: id => DB.tsp[pre + id], keys: () => Object.keys(DB.tsp).filter(k => k.startsWith(pre)).map(k => k.slice(pre.length)), names: () => DB.spaces[sid].names, pk: id => sid + id, maxPh: 400,
+    put: async (id, d) => { await storePut('tsp', pre + id, d); tbroadcast(sid, { t: 'doc', coll: 'trip', id, data: d }); },
+    del: async id => { await storeDel('tsp', pre + id); tbroadcast(sid, { t: 'doc', coll: 'trip', id, data: null }); } };
+}
+const PLACES = ['Madrid', 'Córdoba', 'Seville', 'Granada', 'Purullena', 'Alicante', 'Valencia', 'Barcelona', 'On the way', 'Heading home'];
+// Open to anyone with the link: the read-only family feed, shared photos, likes and comments. Returns true when it answered.
+async function tripPublic(req, res, m, sub, sc, authed) {
+  if (sub === '/trip-public' && m === 'GET') {
+    // Only what is safe to share: posted updates, stamps, places ticked off, game results. Never bookings, notes, postcards or packing.
+    const pub = {}, keep = /^sp\.(pub|st|dn|gm|bk|fb|sj|sjg|sjd|cv)\./;
+    sc.keys().forEach(id => {
+      const d = sc.get(id); if (!d) return;
+      if (keep.test(id) || (id.startsWith('sp.ph.') && d.pub === true)) pub[id] = d;
+      else if (id.startsWith('sp.vk.') || id.startsWith('sp.vc.')) { const q = id.split('.'); if (visitTarget(q[2] + '.' + q[3], sc)) pub[id] = id.startsWith('sp.vk.') ? { n: d.n || 0 } : { name: d.name, text: d.text, at: d.at, by: d.by }; }
+    });
+    send(res, 200, { names: sc.names(), trip: pub }, { 'cache-control': 'no-store' }); return true;
+  }
+  // Photo images: the couple themselves always; anyone else only for photos they marked as shared.
+  const pm = /^\/photo\/([a-z0-9]+)\/(t|f)$/.exec(sub);
+  if (pm && (m === 'GET' || m === 'HEAD')) {
+    const meta = sc.get('sp.ph.' + pm[1]);
+    if (!PHOTO_ID.test(sc.pk(pm[1])) || !meta || !(authed || meta.pub === true)) { send(res, 404, { error: 'not found' }); return true; }
+    const buf = await photoGet(sc.pk(pm[1]), pm[2]); if (!buf) { send(res, 404, { error: 'not found' }); return true; }
+    res.writeHead(200, { 'content-type': 'image/jpeg', 'content-length': buf.length, 'cache-control': 'private, max-age=86400' }); res.end(m === 'HEAD' ? undefined : buf); return true;
+  }
+  if ((sub === '/visit/like' || sub === '/visit/comment') && m === 'POST') {
+    let b; try { b = await readJson(req, 4096); } catch (e) { send(res, 400, { error: e.message }); return true; }
+    const tid = visitTarget(b.tid, sc); if (!tid) { send(res, 404, { error: 'not found' }); return true; }
+    if (!visitOk(req)) { send(res, 429, { error: 'slow down' }); return true; }
+    if (sub === '/visit/like') {
+      const h = crypto.createHash('sha256').update('v:' + String(b.vid || '').slice(0, 64)).digest('hex').slice(0, 12);
+      const key = 'sp.vk.' + tid, v = ((sc.get(key) || {}).v || []).slice(), i = v.indexOf(h);
+      if (i >= 0) v.splice(i, 1); else v.push(h);
+      const doc = { n: v.length, v: v.slice(-3000) }; await sc.put(key, doc);
+      send(res, 200, { n: doc.n, liked: i < 0 }); return true;
+    }
+    const name = String(b.name || '').replace(/\s+/g, ' ').trim().slice(0, 40), text = String(b.text || '').trim().slice(0, 300);
+    if (!name || !text) { send(res, 400, { error: 'need a name and a comment' }); return true; }
+    if (sc.keys().filter(k => k.startsWith('sp.vc.' + tid + '.')).length >= 300) { send(res, 400, { error: 'too many comments' }); return true; }
+    const id = 'sp.vc.' + tid + '.' + Date.now().toString(36) + crypto.randomBytes(2).toString('hex'), doc = { name, text, at: Date.now() };
+    await sc.put(id, doc);
+    send(res, 200, { id, doc }); return true;
+  }
+  return false;
+}
+// For the signed-in couple: add and delete photos. Returns true when it answered.
+async function tripAuthed(req, res, m, sub, sc) {
+  if (sub === '/photo' && m === 'POST') {
+    let body; try { body = await readJson(req, 4 * 1024 * 1024); } catch (e) { send(res, 413, { error: 'photo too large' }); return true; }
+    const id = String(body.id || ''), mt = body.meta || {};
+    if (!PHOTO_ID.test(id) || !PHOTO_ID.test(sc.pk(id)) || sc.get('sp.ph.' + id)) { send(res, 400, { error: 'bad id' }); return true; }
+    if (sc.keys().filter(k => k.startsWith('sp.ph.')).length >= sc.maxPh) { send(res, 400, { error: 'photo limit reached' }); return true; }
+    const thumb = Buffer.from(String(body.thumb || ''), 'base64'), full = Buffer.from(String(body.full || ''), 'base64');
+    if (!isJpeg(thumb) || !isJpeg(full)) { send(res, 400, { error: 'not a jpeg' }); return true; }
+    const day = Number(mt.day);
+    const meta = { day: day >= 1 && day <= 11 ? Math.round(day) : 1, cap: String(mt.cap || '').slice(0, 140), pub: mt.pub === true, by: ['a', 'b'].includes(mt.by) ? mt.by : 'a', w: Number(mt.w) || 0, h: Number(mt.h) || 0, at: Date.now() };
+    if (PLACES.includes(mt.city)) meta.city = mt.city;
+    await photoPut(sc.pk(id), thumb, full); await sc.put('sp.ph.' + id, meta);
+    send(res, 200, { ok: true, meta }); return true;
+  }
+  const pd = /^\/photo\/([a-z0-9]+)$/.exec(sub);
+  if (pd && m === 'DELETE') {
+    if (!PHOTO_ID.test(pd[1]) || !PHOTO_ID.test(sc.pk(pd[1]))) { send(res, 400, { error: 'bad id' }); return true; }
+    await photoDel(sc.pk(pd[1])); if (sc.get('sp.ph.' + pd[1])) await sc.del('sp.ph.' + pd[1]);
+    send(res, 200, { ok: true }); return true;
+  }
+  return false;
+}
+/* a couple's own password, never stored in the clear */
+function pwHash(pw, salt) { return crypto.scryptSync(String(pw), salt, 32).toString('base64url'); }
+function spaceCookie(sid) { const exp = String(Date.now() + 60 * 86400e3); return exp + '.' + sign('space:' + sid + ':' + exp + ':' + DB.spaces[sid].hash); }
+function spaceCookieOk(req, sid) {
+  const sp = DB.spaces[sid]; if (!sp) return false;
+  const m = new RegExp('(?:^|;\\s*)hts_' + sid + '=([^;]+)').exec(req.headers.cookie || ''); if (!m) return false;
+  const [exp, sig] = m[1].split('.'); if (!exp || !sig) return false;
+  const good = sign('space:' + sid + ':' + exp + ':' + sp.hash); if (good.length !== sig.length || !crypto.timingSafeEqual(Buffer.from(good), Buffer.from(sig))) return false;
+  return Number(exp) > Date.now();
+}
+const tryHits = new Map();
+function tryOk(req, what, max) {
+  const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim(), k = what + '|' + ip, now = Date.now();
+  const a = (tryHits.get(k) || []).filter(t => now - t < 3600e3); if (a.length >= max) return false;
+  a.push(now); tryHits.set(k, a); if (tryHits.size > 5000) tryHits.clear(); return true;
+}
+function cleanName(v) { return String(v || '').replace(/\s+/g, ' ').trim().slice(0, 20); }
+function spacesList() { return Object.keys(DB.spaces).map(sid => { const ks = scope(sid).keys(); return { sid, names: DB.spaces[sid].names, at: DB.spaces[sid].at, photos: ks.filter(k => k.startsWith('sp.ph.')).length }; }).sort((x, y) => x.at - y.at); }
+// forgotten password: a short temporary one we can read out to them. Signed-in phones are signed out, since the cookie is tied to the password.
+async function spaceReset(sid) {
+  const words = ['sol', 'mar', 'luna', 'playa', 'olivo', 'tapas', 'plaza', 'arroz'];
+  const pw = words[crypto.randomInt(words.length)] + String(crypto.randomInt(100000)).padStart(5, '0');
+  await spaceSetPw(sid, pw); return pw;
+}
+async function spaceSetPw(sid, pw) { const salt = crypto.randomBytes(12).toString('base64url'); await storePut('spaces', sid, Object.assign({}, DB.spaces[sid], { salt, hash: pwHash(pw, salt) })); }
+// When the spaces live on a separate trip site, Home Team manages them over HTTP. Both services hold the same DATABASE_URL, which is the shared secret.
+const ADMIN_TOK = process.env.DATABASE_URL ? crypto.createHmac('sha256', 'trip-admin').update(process.env.DATABASE_URL).digest('hex') : '';
+function adminOk(req) { const g = Buffer.from(String(req.headers['x-trip-admin'] || '')), w = Buffer.from(ADMIN_TOK); return !!ADMIN_TOK && g.length === w.length && crypto.timingSafeEqual(g, w); }
+async function spacesAdmin(m, sub) {   // sub: '' | '/<sid>' | '/<sid>/reset'  ->  [status, body]
+  if (sub === '' && m === 'GET') return [200, { spaces: spacesList() }];
+  const mm = /^\/([a-z0-9]{8})(\/reset)?$/.exec(sub); if (!mm) return [404, { error: 'not found' }];
+  if (!DB.spaces[mm[1]]) return [404, { error: 'not found' }];
+  if (!mm[2] && m === 'DELETE') { await spaceDelete(mm[1]); return [200, { ok: true }]; }
+  if (mm[2] && m === 'POST') return [200, { ok: true, pw: await spaceReset(mm[1]) }];
+  return [404, { error: 'not found' }];
+}
+async function spacesRemote(m, sub) {
+  if (!ADMIN_TOK) return [200, { spaces: [], remote: true }];
+  try { const r = await fetch(TRIP_SITE_URL + '/api/admin/spaces' + sub, { method: m, headers: { 'x-trip-admin': ADMIN_TOK }, signal: AbortSignal.timeout(20000) }); return [r.status, await r.json()]; }
+  catch (e) { return [502, { error: 'The trip site did not answer. Try again in a minute.' }]; }
+}
+async function spaceDelete(sid) {
+  const sc = scope(sid);
+  for (const id of sc.keys()) { if (id.startsWith('sp.ph.')) await photoDel(sc.pk(id.slice(6))).catch(() => {}); await storeDel('tsp', sid + '~' + id); }
+  await storeDel('spaces', sid); const set = tclients.get(sid); if (set) { set.forEach(r => { try { r.end(); } catch (e) {} }); tclients.delete(sid); }
+}
+
 async function handle(req, res) {
   const url = new URL(req.url, 'http://x');
   const p = url.pathname, m = req.method;
+  const tripSite = TRIP_ONLY || TRIP_HOSTS.includes(String(req.headers.host || '').toLowerCase().replace(/:\d+$/, ''));
+  if (tripSite) {
+    // only the sign-up page, the spaces, and the files they need; nothing of Home Team is reachable here
+    if (p === '/' || p === '/index.html') { res.writeHead(302, { location: '/join' }); return res.end(); }
+    const okPage = p === '/join' || p === '/healthz' || p === '/api/find' || /^\/t\/[a-z0-9]{8}(\/follow)?\/?$/.test(p) || p === '/api/join' || p.startsWith('/api/t/') || p.startsWith('/api/admin/spaces') || (/^\/[A-Za-z0-9._-]+\.(png|jpg|svg|ico|webmanifest|woff2?)$/.test(p));
+    if (!okPage) return send(res, 404, { error: 'not found' });
+  } else if (TRIP_REMOTE && (p === '/join' || /^\/t\//.test(p))) { res.writeHead(302, { location: TRIP_SITE_URL + p }); return res.end(); }
+  else if (TRIP_REMOTE && (p === '/api/join' || p === '/api/find' || p.startsWith('/api/t/'))) return send(res, 404, { error: 'not found' });
   if (p === '/healthz') return send(res, 200, { ok: true, version: VERSION, build: BUILD, store: pool ? 'postgres' : 'file', calendar: calendar.enabled, push: push.enabled, clients: clients.size });
   if (p === '/api/login' && m === 'POST') {
     const body = await readJson(req).catch(() => ({}));
@@ -277,48 +431,91 @@ async function handle(req, res) {
     const secure = (req.headers['x-forwarded-proto'] || '').includes('https') ? '; Secure' : '';
     return send(res, 200, { ok: true }, { 'set-cookie': 'ht=' + makeCookie() + '; Path=/; Max-Age=' + 30 * 86400 + '; HttpOnly; SameSite=Lax' + secure });
   }
-  // Public, read-only feed for the visitors page (/follow). Only what is safe to share:
-  // posted updates, passport stamps, places ticked off, game results and level progress. Never bookings, notes, postcards or packing.
-  if (p === '/api/trip-public' && m === 'GET') {
-    const pub = {}, keep = /^sp\.(pub|st|dn|gm|bk|fb|sj|sjg|sjd|cv)\./;
-    Object.keys(DB.trip || {}).forEach(id => {
-      const d = DB.trip[id]; if (!d) return;
-      if (keep.test(id) || (id.startsWith('sp.ph.') && d.pub === true)) pub[id] = d;
-      else if (id.startsWith('sp.vk.') || id.startsWith('sp.vc.')) { const q = id.split('.'); if (visitTarget(q[2] + '.' + q[3])) pub[id] = id.startsWith('sp.vk.') ? { n: d.n || 0 } : { name: d.name, text: d.text, at: d.at, by: d.by }; }
-    });
-    return send(res, 200, { names: names(), trip: pub }, { 'cache-control': 'no-store' });
+  if (p.startsWith('/api/') && !p.startsWith('/api/t/') && await tripPublic(req, res, m, p.slice(4), scope(''), cookieOk(req))) return;
+  // ----- the other couples: sign up with the group code, then their own space under /api/t/<sid>/ -----
+  if (p === '/api/join' && m === 'POST') {
+    let b; try { b = await readJson(req, 2048); } catch (e) { return send(res, 400, { error: e.message }); }
+    if (!tryOk(req, 'join', 10)) return send(res, 429, { error: 'Too many tries. Wait an hour and try again.' });
+    const code = groupCode(), got = String(b.code || '').trim().toLowerCase();
+    const ca = Buffer.from(got), cb = Buffer.from(code);
+    if (code.length < 4 || ca.length !== cb.length || !crypto.timingSafeEqual(ca, cb)) { await new Promise(r => setTimeout(r, 600)); return send(res, 401, { error: 'That group code is not right.' }); }
+    const a = cleanName(b.a), bn = cleanName(b.b), pw = String(b.pw || '');
+    if (!a || !bn) return send(res, 400, { error: 'Type both of your first names.' });
+    if (pw.length < 4 || pw.length > 60) return send(res, 400, { error: 'Pick a password of at least 4 characters.' });
+    if (Object.keys(DB.spaces).length >= 40) return send(res, 400, { error: 'No more spaces can be created.' });
+    let sid; do { sid = crypto.randomBytes(8).toString('hex').replace(/[^a-z0-9]/g, '').slice(0, 8); } while (!SID_RE.test(sid) || DB.spaces[sid]);
+    const salt = crypto.randomBytes(12).toString('base64url');
+    await storePut('spaces', sid, { names: { a, b: bn }, salt, hash: pwHash(pw, salt), at: Date.now() });
+    const secure = (req.headers['x-forwarded-proto'] || '').includes('https') ? '; Secure' : '';
+    return send(res, 200, { ok: true, sid }, { 'set-cookie': 'hts_' + sid + '=' + spaceCookie(sid) + '; Path=/; Max-Age=' + 60 * 86400 + '; HttpOnly; SameSite=Lax' + secure });
   }
-  // Photo images: the two of you always; anyone else only for photos marked as shared with visitors.
-  const pm = /^\/api\/photo\/([a-z0-9]+)\/(t|f)$/.exec(p);
-  if (pm && (m === 'GET' || m === 'HEAD')) {
-    const meta = DB.trip['sp.ph.' + pm[1]];
-    if (!PHOTO_ID.test(pm[1]) || !meta || !(cookieOk(req) || meta.pub === true)) return send(res, 404, { error: 'not found' });
-    const buf = await photoGet(pm[1], pm[2]); if (!buf) return send(res, 404, { error: 'not found' });
-    res.writeHead(200, { 'content-type': 'image/jpeg', 'content-length': buf.length, 'cache-control': 'private, max-age=86400' }); return res.end(m === 'HEAD' ? undefined : buf);
+  // lost the link: find a space again from one first name and the password
+  if (p === '/api/find' && m === 'POST') {
+    let b; try { b = await readJson(req, 1024); } catch (e) { return send(res, 400, { error: e.message }); }
+    if (!tryOk(req, 'find', 12)) return send(res, 429, { error: 'Too many tries. Wait an hour and try again.' });
+    const nm = cleanName(b.name).toLowerCase(), pw = String(b.pw || '');
+    const hit = nm && pw ? Object.keys(DB.spaces).find(sid => { const sp = DB.spaces[sid]; if (sp.names.a.toLowerCase() !== nm && sp.names.b.toLowerCase() !== nm) return false; const x = Buffer.from(sp.hash), y = Buffer.from(pwHash(pw, sp.salt)); return x.length === y.length && crypto.timingSafeEqual(x, y); }) : null;
+    if (!hit) { await new Promise(r => setTimeout(r, 600)); return send(res, 404, { error: 'No space matches that name and password.' }); }
+    const secure = (req.headers['x-forwarded-proto'] || '').includes('https') ? '; Secure' : '';
+    return send(res, 200, { ok: true, sid: hit }, { 'set-cookie': 'hts_' + hit + '=' + spaceCookie(hit) + '; Path=/; Max-Age=' + 60 * 86400 + '; HttpOnly; SameSite=Lax' + secure });
   }
-  if ((p === '/api/visit/like' || p === '/api/visit/comment') && m === 'POST') {
-    let b; try { b = await readJson(req, 4096); } catch (e) { return send(res, 400, { error: e.message }); }
-    const tid = visitTarget(b.tid); if (!tid) return send(res, 404, { error: 'not found' });
-    if (!visitOk(req)) return send(res, 429, { error: 'slow down' });
-    if (p === '/api/visit/like') {
-      const h = crypto.createHash('sha256').update('v:' + String(b.vid || '').slice(0, 64)).digest('hex').slice(0, 12);
-      const key = 'sp.vk.' + tid, v = ((DB.trip[key] || {}).v || []).slice(), i = v.indexOf(h);
-      if (i >= 0) v.splice(i, 1); else v.push(h);
-      const doc = { n: v.length, v: v.slice(-3000) }; await storePut('trip', key, doc); broadcast({ t: 'doc', coll: 'trip', id: key, data: doc });
-      return send(res, 200, { n: doc.n, liked: i < 0 });
+  if (p.startsWith('/api/admin/spaces')) { if (TRIP_REMOTE || !adminOk(req)) return send(res, 404, { error: 'not found' }); const r = await spacesAdmin(m, p.slice(17)); return send(res, r[0], r[1], { 'cache-control': 'no-store' }); }
+  const tm = /^\/api\/t\/([a-z0-9]{8})(\/.*)$/.exec(p);
+  if (tm) {
+    const sid = tm[1], sub = tm[2], sp = DB.spaces[sid];
+    if (!sp) return send(res, 404, { error: 'no such trip space' });
+    const sc = scope(sid), authed = spaceCookieOk(req, sid);
+    if (sub === '/login' && m === 'POST') {
+      const b = await readJson(req).catch(() => ({}));
+      if (!tryOk(req, 'login:' + sid, 20)) return send(res, 429, { error: 'Too many tries. Wait an hour and try again.' });
+      const good = Buffer.from(sp.hash), got = Buffer.from(pwHash(b.key || '', sp.salt));
+      if (good.length !== got.length || !crypto.timingSafeEqual(good, got)) { await new Promise(r => setTimeout(r, 600)); return send(res, 401, { error: 'wrong passphrase' }); }
+      const secure = (req.headers['x-forwarded-proto'] || '').includes('https') ? '; Secure' : '';
+      return send(res, 200, { ok: true }, { 'set-cookie': 'hts_' + sid + '=' + spaceCookie(sid) + '; Path=/; Max-Age=' + 60 * 86400 + '; HttpOnly; SameSite=Lax' + secure });
     }
-    const name = String(b.name || '').replace(/\s+/g, ' ').trim().slice(0, 40), text = String(b.text || '').trim().slice(0, 300);
-    if (!name || !text) return send(res, 400, { error: 'need a name and a comment' });
-    if (Object.keys(DB.trip).filter(k => k.startsWith('sp.vc.' + tid + '.')).length >= 300) return send(res, 400, { error: 'too many comments' });
-    const id = 'sp.vc.' + tid + '.' + Date.now().toString(36) + crypto.randomBytes(2).toString('hex'), doc = { name, text, at: Date.now() };
-    await storePut('trip', id, doc); broadcast({ t: 'doc', coll: 'trip', id, data: doc });
-    return send(res, 200, { id, doc });
+    if (await tripPublic(req, res, m, sub, sc, authed)) return;
+    if (!authed) return send(res, 401, { error: 'locked', needsKey: true });
+    if (sub === '/state' && m === 'GET') { const trip = {}; sc.keys().forEach(id => { trip[id] = sc.get(id); }); return send(res, 200, { tenant: true, items: {}, trip, settings: { main: { names: sp.names } }, push: { enabled: false } }, { 'cache-control': 'no-store' }); }
+    if (sub === '/names' && m === 'PUT') {
+      let b; try { b = await readJson(req, 1024); } catch (e) { return send(res, 400, { error: e.message }); }
+      const a = cleanName(b.a), bn = cleanName(b.b); if (!a || !bn) return send(res, 400, { error: 'need both names' });
+      await storePut('spaces', sid, Object.assign({}, sp, { names: { a, b: bn } })); tbroadcast(sid, { t: 'names', names: { a, b: bn } });
+      return send(res, 200, { ok: true });
+    }
+    if (sub === '/password' && m === 'PUT') {   // already signed in, so no old password is asked: this is also how a temporary one gets replaced
+      let b; try { b = await readJson(req, 1024); } catch (e) { return send(res, 400, { error: e.message }); }
+      const pw = String(b.pw || ''); if (pw.length < 4 || pw.length > 60) return send(res, 400, { error: 'Pick a password of at least 4 characters.' });
+      await spaceSetPw(sid, pw);
+      const secure = (req.headers['x-forwarded-proto'] || '').includes('https') ? '; Secure' : '';
+      return send(res, 200, { ok: true }, { 'set-cookie': 'hts_' + sid + '=' + spaceCookie(sid) + '; Path=/; Max-Age=' + 60 * 86400 + '; HttpOnly; SameSite=Lax' + secure });
+    }
+    if (sub === '/events' && m === 'GET') {
+      res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-cache, no-transform', connection: 'keep-alive', 'x-accel-buffering': 'no' });
+      res.write(': hello\n\n'); if (!tclients.has(sid)) tclients.set(sid, new Set()); tclients.get(sid).add(res); req.on('close', () => { const set = tclients.get(sid); if (set) set.delete(res); }); return;
+    }
+    if (await tripAuthed(req, res, m, sub, sc)) return;
+    const dm = /^\/doc\/trip\/([^/]+)$/.exec(sub);
+    if (dm) {
+      const id = decodeURIComponent(dm[1]);
+      if (!ID_RE.test(id) || id.length > 64 || id.includes('~') || !id.startsWith('sp.')) return send(res, 400, { error: 'bad path' });
+      if (m === 'PUT') {
+        let data; try { data = await readJson(req, 65536); } catch (e) { return send(res, 400, { error: e.message }); }
+        if (!data || typeof data !== 'object' || Array.isArray(data)) return send(res, 400, { error: 'body must be an object' });
+        if (id.startsWith('sp.ph.') && !sc.get(id)) return send(res, 400, { error: 'no such photo' });
+        if (!sc.get(id) && sc.keys().length >= 6000) return send(res, 400, { error: 'this space is full' });
+        await sc.put(id, data); return send(res, 200, { ok: true });
+      }
+      if (m === 'DELETE') { if (id.startsWith('sp.ph.')) await photoDel(sc.pk(id.slice(6))).catch(() => {}); await sc.del(id); return send(res, 200, { ok: true }); }
+    }
+    return send(res, 404, { error: 'not found' });
   }
   if (p === '/follow' || p === '/follow/') return serveStatic(req, res, '/spain.html');
+  const tp = /^\/t\/([a-z0-9]{8})(\/follow)?\/?$/.exec(p);
+  if (tp && (m === 'GET' || m === 'HEAD')) { if (DB.spaces[tp[1]]) return serveStatic(req, res, '/spain.html'); res.writeHead(302, { location: '/join' }); return res.end(); }
   if (p === '/api/logout' && m === 'POST') return send(res, 200, { ok: true }, { 'set-cookie': 'ht=; Path=/; Max-Age=0' });
   if (p.startsWith('/api/')) {
     if (!cookieOk(req)) return send(res, 401, { error: 'locked', needsKey: !!KEY });
-    if (p === '/api/state' && m === 'GET') { const out = {}; COLLS.filter(c => c !== 'push').forEach(c => { out[c] = DB[c]; }); out.pushDevices = Object.values(DB.push).map(r => ({ person: r.person, ua: r.ua || '', createdAt: r.createdAt })); out.push = { enabled: push.enabled, publicKey: push.status.publicKey }; out.calendar = calendar.status; out.locked = !!KEY; out.version = VERSION; out.build = BUILD; return send(res, 200, out); }
+    if (p === '/api/state' && m === 'GET') { const out = {}; COLLS.filter(c => !PRIVATE_COLLS.includes(c)).forEach(c => { out[c] = DB[c]; }); out.pushDevices = Object.values(DB.push).map(r => ({ person: r.person, ua: r.ua || '', createdAt: r.createdAt })); out.push = { enabled: push.enabled, publicKey: push.status.publicKey }; out.calendar = calendar.status; out.tripSite = { url: TRIP_SITE_URL, remote: TRIP_REMOTE, envCode: !!process.env.TRIP_GROUP_CODE }; out.locked = !!KEY; out.version = VERSION; out.build = BUILD; return send(res, 200, out); }
     if (p === '/api/push/subscribe' && m === 'POST') {
       let body; try { body = await readJson(req, 16384); } catch (e) { return send(res, 400, { error: e.message }); }
       if (!push.enabled) return send(res, 200, { ok: false, reason: 'push not configured' });
@@ -338,25 +535,9 @@ async function handle(req, res) {
       const n = await push.sendTo(person, { title: 'Home Team is talking to this phone', body: 'Notifications are on.', tag: 'test', url: '/' }, pushSubs(), dropSub);
       return send(res, 200, { ok: true, sent: n });
     }
-    if (p === '/api/photo' && m === 'POST') {
-      let body; try { body = await readJson(req, 4 * 1024 * 1024); } catch (e) { return send(res, 413, { error: 'photo too large' }); }
-      const id = String(body.id || ''), mt = body.meta || {};
-      if (!PHOTO_ID.test(id) || DB.trip['sp.ph.' + id]) return send(res, 400, { error: 'bad id' });
-      if (Object.keys(DB.trip).filter(k => k.startsWith('sp.ph.')).length >= 800) return send(res, 400, { error: 'photo limit reached' });
-      const thumb = Buffer.from(String(body.thumb || ''), 'base64'), full = Buffer.from(String(body.full || ''), 'base64');
-      if (!isJpeg(thumb) || !isJpeg(full)) return send(res, 400, { error: 'not a jpeg' });
-      const day = Number(mt.day);
-      const meta = { day: day >= 1 && day <= 11 ? Math.round(day) : 1, cap: String(mt.cap || '').slice(0, 140), pub: mt.pub === true, by: ['a', 'b'].includes(mt.by) ? mt.by : 'a', w: Number(mt.w) || 0, h: Number(mt.h) || 0, at: Date.now() };
-      if (['Madrid', 'Córdoba', 'Seville', 'Granada', 'Purullena', 'Alicante', 'Valencia', 'Barcelona', 'On the way', 'Heading home'].includes(mt.city)) meta.city = mt.city;
-      await photoPut(id, thumb, full); await storePut('trip', 'sp.ph.' + id, meta); broadcast({ t: 'doc', coll: 'trip', id: 'sp.ph.' + id, data: meta });
-      return send(res, 200, { ok: true, meta });
-    }
-    const pd = /^\/api\/photo\/([a-z0-9]+)$/.exec(p);
-    if (pd && m === 'DELETE') {
-      if (!PHOTO_ID.test(pd[1])) return send(res, 400, { error: 'bad id' });
-      await photoDel(pd[1]); if (DB.trip['sp.ph.' + pd[1]]) { await storeDel('trip', 'sp.ph.' + pd[1]); broadcast({ t: 'doc', coll: 'trip', id: 'sp.ph.' + pd[1], data: null }); }
-      return send(res, 200, { ok: true });
-    }
+    if (await tripAuthed(req, res, m, p.slice(4), scope(''))) return;
+    // who has joined: names and counts only, never their photos or notes
+    if (p === '/api/spaces' || p.startsWith('/api/spaces/')) { const r = await (TRIP_REMOTE ? spacesRemote : spacesAdmin)(m, p.slice(11)); return send(res, r[0], r[1], { 'cache-control': 'no-store' }); }
     if (p === '/api/place' && m === 'GET') {
       // follows a Google Maps share link (maps.app.goo.gl/…) to the full URL and reads the place name from it
       const out = await resolvePlace(url.searchParams.get('url') || '');
@@ -375,7 +556,7 @@ async function handle(req, res) {
     const dm = /^\/api\/doc\/([a-z]+)\/([^/]+)$/.exec(p);
     if (dm) {
       const coll = dm[1], id = decodeURIComponent(dm[2]);
-      if (!COLLS.includes(coll) || coll === 'push' || !ID_RE.test(id)) return send(res, 400, { error: 'bad path' });
+      if (!COLLS.includes(coll) || PRIVATE_COLLS.includes(coll) || !ID_RE.test(id)) return send(res, 400, { error: 'bad path' });
       if (m === 'PUT') {
         let data; try { data = await readJson(req, 65536); } catch (e) { return send(res, 400, { error: e.message }); }
         if (!data || typeof data !== 'object' || Array.isArray(data)) return send(res, 400, { error: 'body must be an object' });
@@ -418,11 +599,11 @@ async function tripReminders() {
   }
   if (changed) { Object.keys(sent).forEach(k => { if (now - sent[k] > 14 * 86400e3) delete sent[k]; }); await storePut('trip', 'sp.rem.sent', { ids: sent }); }
 }
-setInterval(() => tripReminders().catch(e => console.warn('[trip reminders]', e.message)), 60e3).unref();
+if (!TRIP_ONLY) setInterval(() => tripReminders().catch(e => console.warn('[trip reminders]', e.message)), 60e3).unref();
 
 storeInit().then(photoInit).then(() => {
   http.createServer((req, res) => handle(req, res).catch(e => { console.error('[http]', e); try { send(res, 500, { error: 'server error' }); } catch (x) {} })).listen(PORT, () => {
     console.log('Home Team v' + VERSION + ' (' + BUILD + ') on :' + PORT + (KEY ? ' (passphrase set)' : ' (NO HOME_TEAM_KEY: open to anyone with the URL)'));
-    calendar.probe();
+    if (!TRIP_ONLY) calendar.probe(); else console.log('[trip] trip-only site: sign-up at /join' + (groupCode() ? '' : ' (set TRIP_GROUP_CODE)'));
   });
 }).catch(e => { console.error('[boot] store failed', e); process.exit(1); });
