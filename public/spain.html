@@ -280,7 +280,7 @@ html.tx-xl .count div{min-width:0;flex:1}html.tx-xl .count{gap:6px}
 .upd{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}.upd:first-child{border-top:0}
 .upd>div{flex:1;min-width:0}.upd p{margin:0;font-size:1rem;white-space:pre-wrap;overflow-wrap:anywhere}.upd small{font-size:.72rem;color:var(--mute)}
 .upd .x{color:var(--mute);font-size:1.2rem;padding:0 4px}
-#updtx{margin-top:10px;min-height:60px}
+#updtx{margin-top:10px;min-height:60px}.updwhen{display:flex;align-items:center;gap:10px;margin:8px 0 2px;font-size:.9rem;color:var(--mute)}.updwhen select{flex:1;min-width:0}
 /* flights */
 .fl{padding:12px 13px;margin:8px 0;border-radius:14px;background:rgba(255,255,255,.045);border:1px solid var(--line)}
 .flh{display:flex;align-items:center;gap:10px}.flh b{font-family:var(--serif);font-size:1.1rem;flex:1}.flh a{font-size:.74rem}.flh .x{color:var(--mute);font-size:1.2rem;padding:0 4px}
@@ -665,6 +665,7 @@ html{overscroll-behavior-y:contain}
       <div id="updlist"></div>
       <div class="oonly">
         <textarea id="updtx" maxlength="400" placeholder="Landed in Madrid! Share something with family and friends"></textarea>
+        <label class="updwhen"><span>For</span><select id="updday"><option value="">Today</option></select></label>
         <button class="go" id="updpost">Post update</button>
         <div class="lab">Visitors link</div>
         <div class="add" style="margin-top:0"><input type="text" id="updlink" readonly><button id="updcopy">Copy</button><button data-qr="updlink" data-qrt="Family page" data-qrn="Family and friends scan this to follow along. No password needed.">QR</button></div><button class="go" data-tour="1" style="margin-top:10px">Preview El Gran Tour (what visitors see)</button>
@@ -3014,13 +3015,13 @@ function trHtml(){
     var stamped=T["sp.st."+ci+".a"]||T["sp.st."+ci+".b"],plan=[],did=[],ph=[],ups=[];
     days.forEach(function(n){trPlan(n).forEach(function(x){plan.push(x);});ideaIds(n).forEach(function(ii){if(T["sp.dn."+n+"."+ii]){var o=idea(n,ii);if(o)did.push(o[0]);}});});
     PHL.forEach(function(p,pi){if(p.m.pub&&pcity(p.m)===city)ph.push(phTile(p,pi));});
-    updates().forEach(function(u){var ds=trSpainDate(u.d.at||0);if(ds>=d0&&ds<=d1&&!(ci===2&&ds==="2026-11-25")&&!(ci===1&&false))ups.push(u);});
+    updates().forEach(function(u){var ds=trSpainDate(updAt(u.d));if(ds>=d0&&ds<=d1&&!(ci===2&&ds==="2026-11-25")&&!(ci===1&&false))ups.push(u);});
     h+='<div class="tr-city is-'+st+'" data-ci="'+ci+'"><div class="tr-scene"><canvas class="tr-cv" data-scene="'+ci+'"></canvas><div class="tr-stop">Stop '+(ci+1)+" of 6</div>"+(stamped?'<div class="tr-stamp">Stamped ✓</div>':"")+'</div><div class="tr-body">'+
       '<div class="tr-st rv">'+(st==="past"?"✓ Visited":st==="now"?"<i></i>They're here now":until===1?"Tomorrow":"In "+until+" days")+" · "+(d0===d1?trDate(d0):trDate(d0)+" – "+trDate(d1))+" · typical "+WX[ci][1]+"° / "+WX[ci][2]+'°F</div><h2 class="rv">'+esc(city)+'</h2><p class="tr-blurb rv">'+esc(tc[1])+"</p>"+
       '<div class="tr-k2 rv">'+(st==="past"?"The plan was":"The plan")+'</div><ul class="tr-plan rv">'+plan.map(function(x){return"<li>"+esc(x)+"</li>";}).join("")+"</ul>"+
       (did.length?'<div class="tr-k2 rv">Ticked off</div><div class="tr-chips rv">'+did.map(function(x){return"<span>✓ "+esc(x)+"</span>";}).join("")+"</div>":"")+
       (ph.length?'<div class="tr-k2 rv">Photos from '+esc(city)+'</div><div class="tr-ph rv">'+ph.join("")+"</div>":st!=="next"?'<div class="tr-none rv">No photos shared from '+esc(city)+" yet.</div>":"")+
-      ups.map(function(u){return'<blockquote class="tr-q rv">'+esc(u.d.text)+"<cite>"+esc(NAMES[u.d.by]||"")+", "+new Date(u.d.at||0).toLocaleString([],{weekday:"short",hour:"numeric",minute:"2-digit"})+"</cite></blockquote>";}).join("")+
+      ups.map(function(u){return'<blockquote class="tr-q rv">'+esc(u.d.text)+"<cite>"+esc(NAMES[u.d.by]||"")+", "+(u.d.day?new Date(updAt(u.d)).toLocaleDateString([],{weekday:"short"}):new Date(u.d.at||0).toLocaleString([],{weekday:"short",hour:"numeric",minute:"2-digit"}))+"</cite></blockquote>";}).join("")+
       "</div></div>";
     if(ci<5){var nd=DAYS[STOPS[ci+1][1][0]-1],dr=ci===0?DAYS[3].drive:ci===1?"On to Seville the same evening":nd.drive;
       h+='<div class="tr-leg rv"><i>🚌</i><div><b>'+esc(city)+(ci===3?" → "+WAYS.map(function(w){return w[0];}).join(" → "):"")+" → "+esc(TRC[ci+1][0])+" · "+Math.round(legs[ci])+" km</b><span>"+esc(nice(ci===1?"2026-11-25":nd.date))+(dr?" · "+esc(dr):"")+"</span></div></div>";
@@ -3406,10 +3407,17 @@ function drawNow(){
   el.innerHTML='<div class="nwt"><b>'+clock+'</b><span>in Spain · '+["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][sp.getUTCDay()]+(diff?" · "+Math.abs(diff)+(Math.abs(diff)===1?" hour ":" hours ")+(diff>0?"ahead of":"behind")+" you":" · same time as you")+'</span></div><div class="nws"><i>'+ic+"</i><p>"+esc(st)+"</p></div>"+(w&&ds>="2026-11-23"&&ds<="2026-12-02"?'<div class="dmeta">'+esc(w.city)+" today: "+wxLine(ds)+"</div>":"")+'<div class="dmeta" style="margin-top:6px">A best guess from their schedule.</div>';
 }
 /* ---------- updates for family, and the read-only visitor cards ----------  sp.pub.<id> {text,by,at} is public by design */
-function updates(){var o=[];Object.keys(T).forEach(function(id){if(id.indexOf("sp.pub.")===0&&T[id]&&T[id].text)o.push({id:id,d:T[id]});});o.sort(function(x,y){return(y.d.at||0)-(x.d.at||0);});return o;}
+/* an update can be written for an earlier day: {day:n} files it under that day (noon in Spain), ordered among that day's posts by when it was typed */
+function updAt(d){var dy=d.day&&DAYS[d.day-1];if(!dy)return d.at||0;var p=dy.date.split("-");return Date.UTC(+p[0],+p[1]-1,+p[2],11,0)+((d.at||0)%36e5);}
+function updWhen(d){var dy=d.day&&DAYS[d.day-1];if(dy){var p=dy.date.split("-");return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString([],{weekday:"short",month:"short",day:"numeric"})+" · "+dy.city;}
+  return new Date(d.at||0).toLocaleString([],{weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});}
+function updates(){var o=[];Object.keys(T).forEach(function(id){if(id.indexOf("sp.pub.")===0&&T[id]&&T[id].text)o.push({id:id,d:T[id]});});o.sort(function(x,y){return updAt(y.d)-updAt(x.d);});return o;}
+function drawUpdDays(){var el=$("updday");if(!el||VIS)return;var cur=el.value,h='<option value="">Today</option>';
+  DAYS.slice().reverse().forEach(function(d){if(d.date<TODAY){var p=d.date.split("-");h+='<option value="'+d.n+'">'+new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString([],{weekday:"short",month:"short",day:"numeric"})+" · "+esc(d.city)+"</option>";}});
+  el.innerHTML=h;el.value=cur;if(el.value!==cur)el.value="";el.parentNode.style.display=el.options.length>1?"":"none";}
 function drawUpdates(){
   var el=$("updlist");if(!el)return;var ae=document.activeElement;if(ae&&ae.closest&&ae.closest("#updlist .cform"))return;var u=updates(),h="";
-  u.forEach(function(x){var w=new Date(x.d.at||0).toLocaleString([],{weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
+  drawUpdDays();u.forEach(function(x){var w=updWhen(x.d);
     h+='<div class="upd">'+av(x.d.by)+"<div><p>"+esc(x.d.text)+"</p><small>"+esc(NAMES[x.d.by]||"")+" · "+w+"</small>"+socHtml("pub."+x.id.slice(7))+"</div>"+(VIS?"":'<button class="x" data-delup="'+x.id+'" aria-label="Delete update">×</button>')+"</div>";});
   el.innerHTML=h||'<div class="dmeta">'+(VIS?"No updates yet. Check back once they are on the road.":"Nothing posted yet.")+"</div>";
   $("updlead").textContent=VIS?"Notes from "+(GRP?NAMES.a:NAMES.a+" and "+NAMES.b)+" along the way. Tap ♡ to like or 💬 to leave them a comment. This page refreshes itself every minute.":"Short notes for family and friends. Anyone with the visitors link can read these, like them and comment.";
@@ -3425,7 +3433,7 @@ function drawVis(){
   $("vdone").innerHTML=(h||'<div class="dmeta">Places they tick off will show up here.</div>')+(gp.n?'<div class="dmeta" style="margin-top:12px">Game score so far: '+esc(NAMES.a)+" "+gp.a+", "+esc(NAMES.b)+" "+gp.b+".</div>":"");
 }
 document.addEventListener("click",function(e){
-  if(e.target.id==="updpost"){if(!need())return;var v=$("updtx").value.trim();if(!v)return;put("sp.pub."+Date.now().toString(36)+ME,{text:v.slice(0,400),by:BY(),at:Date.now()});$("updtx").value="";drawUpdates();toast("Posted for visitors");return;}
+  if(e.target.id==="updpost"){if(!need())return;var v=$("updtx").value.trim();if(!v)return;var ud=+($("updday")&&$("updday").value)||0,doc={text:v.slice(0,400),by:BY(),at:Date.now()};if(ud>=1&&ud<=DAYS.length)doc.day=ud;put("sp.pub."+Date.now().toString(36)+ME,doc);$("updtx").value="";if($("updday"))$("updday").value="";drawUpdates();toast(doc.day?"Posted under "+DAYS[ud-1].city:"Posted for visitors");return;}
   var du=e.target.closest("[data-delup]");if(du){if(need()){put(du.getAttribute("data-delup"),null);drawUpdates();}return;}
   if(e.target.id==="updcopy"){var u=$("updlink").value;try{navigator.clipboard.writeText(u).then(function(){toast("Link copied");},function(){$("updlink").select();toast("Press and hold the link to copy");});}catch(x){$("updlink").select();toast("Press and hold the link to copy");}}
 });
