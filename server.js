@@ -307,7 +307,7 @@ const PLACES = ['Madrid', 'Córdoba', 'Seville', 'Granada', 'Purullena', 'Alican
 async function tripPublic(req, res, m, sub, sc, authed) {
   if (sub === '/trip-public' && m === 'GET') {
     // Only what is safe to share: posted updates, stamps, places ticked off, game results. Never bookings, notes, postcards or packing.
-    const pub = {}, keep = /^sp\.(pub|st|dn|gm|bk|fb|sj|sjg|sjd|cv)\./;
+    const pub = {}, keep = sc.sid ? /^sp\.(pub|st|dn|gm|bk|fb|sj|sjg|sjd|cv|fl)\./ : /^sp\.(pub|st|dn|gm|bk|fb|sj|sjg|sjd|cv)\./;   // a couple's own flights feed their family's "right now" line; ours are already in the page
     sc.keys().forEach(id => {
       const d = sc.get(id); if (!d) return;
       if (keep.test(id) || (id.startsWith('sp.ph.') && d.pub === true)) pub[id] = d;

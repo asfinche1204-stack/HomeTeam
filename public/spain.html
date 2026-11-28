@@ -3357,8 +3357,9 @@ function drawNow(){
   var clock=(sp.getUTCHours()%12||12)+":"+("0"+sp.getUTCMinutes()).slice(-2)+" "+(sp.getUTCHours()<12?"AM":"PM"),diff=1+new Date().getTimezoneOffset()/60;
   var fs=flights(),air=fs.filter(function(f){return now>=f.d&&now<f.a;})[0],st,ic="📍";
   if(air){ic="✈️";var lm=Math.round((air.a-now)/6e4);st="In the air on "+air.n+" from "+air.f+" to "+air.t+". About "+(lm<60?lm+" minutes":Math.floor(lm/60)+"h "+("0"+lm%60).slice(-2)+"m")+" until they land.";}
-  else if(fs.length&&now<fs[0].d){var ap=Date.UTC(2026,10,22,18,0);st=now<ap?"Still at home in North Carolina. They leave for the airport in "+rel(ap-now)+".":"At the airport in Raleigh, about to board.";ic="🏠";}
-  else if(fs.length&&now>=fs[fs.length-1].a){st="Home again in North Carolina.";ic="🏠";}
+  /* a couple may add one flight, six, or only the way home, so "at home" and "home again" also go by the tour dates, not just by the first and last flight in the list */
+  else if(fs.length&&now<fs[0].d&&ds<"2026-11-23"){var ap=Date.UTC(2026,10,22,18,0);st=TEN?"Still at home. Their first flight leaves in "+rel(fs[0].d-now)+".":now<ap?"Still at home in North Carolina. They leave for the airport in "+rel(ap-now)+".":"At the airport in Raleigh, about to board.";ic="🏠";}
+  else if(fs.length&&now>=fs[fs.length-1].a&&ds>="2026-12-02"){st=TEN?"Home again.":"Home again in North Carolina.";ic="🏠";}
   else if(fs.some(function(f,i){return fs[i+1]&&now>=f.a&&now<fs[i+1].d&&f.t===fs[i+1].f;})){var lay=fs.filter(function(f,i){return fs[i+1]&&now>=f.a&&now<fs[i+1].d;})[0];st="Changing planes in "+(lay.t==="ATL"?"Atlanta":lay.t==="JFK"?"New York":lay.t)+".";ic="🛫";}
   else{
     var d=DAYS.filter(function(x){return x.date===ds;})[0];if(!d){el.innerHTML="";return;}
