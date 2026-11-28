@@ -55,6 +55,7 @@ a.t{color:var(--teal2)}
 <body>
 <div class="wrap">
   <div class="langs" id="langs"></div>
+  <div class="langs" style="margin-top:-12px"><button id="tx" aria-label="Text size" style="font-weight:600">Aa</button></div>
   <div class="eye" data-i="eye">Nov 22 – Dec 2, 2026</div>
   <h1>España <i>juntos</i></h1>
   <p class="sub" data-i="sub">A private trip space, just for you</p>
@@ -128,6 +129,9 @@ function paint(){
 }
 paint();
 $("langs").addEventListener("click",function(e){var b=e.target.closest("[data-l]");if(!b)return;lang=b.getAttribute("data-l");try{localStorage.setItem("trip-lang",lang);}catch(x){}paint();});
+var TX=["","tx-l","tx-xl"],txi=0;try{txi=Math.max(0,TX.indexOf(localStorage.getItem("spain26-tx")||""));}catch(e){}
+function txSet(){document.documentElement.style.fontSize=["","118%","140%"][txi];$("tx").classList.toggle("on",txi>0);}
+txSet();$("tx").onclick=function(){txi=(txi+1)%3;try{localStorage.setItem("spain26-tx",TX[txi]);}catch(e){}txSet();};
 function show(id){["c-join","c-find","c-done"].forEach(function(c){$(c).hidden=c!==id;});window.scrollTo(0,0);}
 $("more").onclick=function(){if($("n2").hidden){$("n2").hidden=false;$("n2").focus();}else{$("n3").hidden=false;$("n3").focus();this.hidden=true;}};
 $("tofind").onclick=function(){show("c-find");};$("tojoin").onclick=function(){show("c-join");};
