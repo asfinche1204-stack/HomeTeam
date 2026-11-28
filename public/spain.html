@@ -507,6 +507,7 @@ html{overscroll-behavior-y:contain}
 #cbsvg path.hint{animation:cbh .5s ease-in-out 4;fill:#ff8a3d}
 @keyframes cbh{50%{fill:#fff3c4}}
 /* El Gran Tour */
+.rc-card{background:linear-gradient(135deg,rgba(46,196,182,.24),rgba(37,99,168,.2) 55%,rgba(245,185,66,.16));border:1px solid rgba(46,196,182,.5)}.rc-card h2{margin-top:4px}.rc-card .tr-eye{display:block}
 .tr-card{display:block;width:100%;text-align:left;background:linear-gradient(135deg,rgba(245,185,66,.28),rgba(232,118,92,.22) 55%,rgba(46,196,182,.2));border:1px solid rgba(245,185,66,.55);position:relative;overflow:hidden}
 .tr-card b{display:block;font-family:var(--serif);font-size:1.5rem;line-height:1.15;margin:4px 0 6px;color:#fff}.tr-card span{display:block;color:var(--cream);font-size:.9rem;line-height:1.4}
 .tr-card i{display:inline-block;font-style:normal;margin-top:12px;padding:9px 16px;border-radius:99px;background:var(--saff);color:#2a1206;font-weight:600}
@@ -642,6 +643,13 @@ html{overscroll-behavior-y:contain}
         <div><b>9</b><span>breakfasts</span></div><div><b>4</b><span>dinners</span></div>
       </div>
     <button class="card vonly tr-card" data-tour="1"><span class="tr-eye">New · El Gran Tour</span><b>The whole trip in one scroll</b><span>Six cities, the route, their photos and stamps, the food and the scoreboard, told as one moving story.</span><i>Take the tour →</i></button>
+    <div class="card oonly rc-card">
+      <span class="tr-eye">Nuestro viaje</span>
+      <h2>Our trip so far, as a story</h2>
+      <p class="lead">Your photos, stamps, dishes and day scores played back as a recap. Rate each day in secret at the bottom of its Days page; scores appear once you have both rated.</p>
+      <button class="go gold" data-recap="1" style="margin:4px 0 14px">▶ Play our recap so far</button>
+      <div id="rchart"></div>
+    </div>
     <div class="card vonly nowc">
       <h2>Right now in Spain</h2>
       <div id="nowes"></div>
@@ -804,12 +812,6 @@ html{overscroll-behavior-y:contain}
       <h2>Postales</h2>
       <p class="lead">One question a day. Answer in secret. The postcard only flips once we have both answered.</p>
       <div id="pcs"></div>
-    </div>
-    <div class="card">
-      <h2>Nuestro viaje</h2>
-      <p class="lead">Each evening, rate the day in secret at the bottom of its Days page. Scores appear once you have both rated. The recap pulls everything together.</p>
-      <div id="rchart"></div>
-      <button class="go gold" data-recap="1">▶ Play our recap so far</button>
     </div>
     <div class="card pair">
       <h2>Sobres</h2>
@@ -3626,12 +3628,13 @@ document.addEventListener("click",function(e){
   if(b.id==="pinsave"){var nm2=($("pinnm").value||"").trim().slice(0,60)||"Pinned spot",city2=b.getAttribute("data-city");b.disabled=true;b.textContent="Getting your location…";
     navigator.geolocation?navigator.geolocation.getCurrentPosition(function(pos){var c=pos.coords;put("sp.pin.c-"+Date.now().toString(36),{name:nm2,city:city2,lat:+c.latitude.toFixed(6),lng:+c.longitude.toFixed(6),acc:Math.round(c.accuracy||0),by:BY(),at:Date.now()});closeSheet();toast("Pinned "+nm2);drawMaps();},function(er){b.disabled=false;b.textContent="Pin it";toast(er&&er.code===1?"Location is off for this page. Allow it in Settings, then try again.":"Couldn't get a GPS fix. Try again outside.");},{enableHighAccuracy:true,timeout:20000,maximumAge:0}):toast("This phone can't share its location here.");}
 });
+function drawRchart(){var el=$("rchart");if(!el||VIS)return;var rc=rchart();el.innerHTML=rc.h+(rc.any?"":'<div class="dmeta">'+(GRP?"No days rated yet.":"No days rated by both of you yet.")+"</div>");}
 function drawAll(){
   $("mebtn").innerHTML=ME?av(BY())+esc(NAMES[BY()]):"Who's this?";
-  if(TAB==="trip"){drawUpdates();drawPhotos();if(VIS){drawVis();drawVDays();drawNow();drawBingo();drawLevels();drawSalta();drawPaint();}drawToday();drawFlights();drawAllBooked();drawPicks();drawMaps();}
+  if(TAB==="trip"){drawUpdates();drawPhotos();if(VIS){drawVis();drawVDays();drawNow();drawBingo();drawLevels();drawSalta();drawPaint();}drawToday();drawFlights();drawAllBooked();drawPicks();drawMaps();drawRchart();}
   else if(TAB==="days"){drawChips();drawBooked();drawIdeas();syncNote();drawRate();drawDayPhotos();}
   else if(TAB==="pack")drawPack();
-  else if(TAB==="us"){drawUs();drawBingo();drawGames();drawLevels();drawSalta();drawPaint();var rc=rchart();$("rchart").innerHTML=rc.h+(rc.any?"":'<div class="dmeta">No days rated by both of you yet.</div>');}
+  else if(TAB==="us"){drawUs();drawBingo();drawGames();drawLevels();drawSalta();drawPaint();}
   else{drawPrep();drawRem();drawSpaces();}
   if(!VIS&&NET==="ok")publishRem();
   var td=$("usdot");if(td)td.style.display=usTodo()?"block":"none";
