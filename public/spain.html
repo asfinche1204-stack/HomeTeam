@@ -1295,8 +1295,9 @@ if(TEN){
   document.documentElement.classList.add("tenant");
   (function(){var ml=document.querySelector('link[rel="manifest"]');if(ml)ml.parentNode.removeChild(ml);})();   /* so "Add to Home Screen" keeps this space's own address */
   var TENFIX={
-    1:{set:["Overnight flight to Madrid"],tip:""},
-    2:{set:["Land in Madrid. Passport control, then collect bags","Meet the Gate 1 representative in arrivals for the transfer to the hotel","Check in at Hotel Riu Plaza España. Rooms may not be ready if you land early; the hotel can hold bags","Free time until the evening","About 7 PM: orientation meeting with the Tour Manager","Welcome dinner"]},
+    1:{title:"Getting to Spain",set:["Travel to Madrid"],stay:"On the way",tip:"",
+       open:[["Set your watch to Madrid time","Spain is on Central European Time.","do"],["Keep the essentials with you","Passports, medication and one change of clothes in the bag that stays with you.","do"]]},   /* people fly from different places on different days and times */
+    2:{set:["Arrive in Madrid and get to the hotel","Check in at Hotel Riu Plaza España. If the room is not ready, the hotel can hold bags","Free time until the evening","About 7 PM: orientation meeting with the Tour Manager","Welcome dinner"],free:"From arrival until 7 PM.",tip:"If you have come a long way, staying up until after dinner helps with the jet lag."},
     3:{set:["9:00 AM: Coach leaves for the Madrid city tour and the Prado Museum","Afternoon: at leisure, or the optional trip to Toledo"],
        sched:[["07:00","Breakfast opens. No wake-up call, so set your own alarm."],["09:00","Coach leaves the hotel for the city tour and the Prado. Bring your radios (whispers).",30],["13:30","Toledo optional leaves (approx)."],["18:30","Toledo optional is back in Madrid (approx)."]],
        tip:"Prado rules: better not to bring a backpack, no photos of the paintings, no food (water is fine). Pack tonight: bags go out at 7:00 AM tomorrow."},
@@ -1307,7 +1308,7 @@ if(TEN){
     8:{sched:[["07:00","Breakfast opens. No wake-up call, so set your own alarm."],["09:30","Coach leaves for the city tour. Bring your radios (whispers).",30],["12:00","Tour ends (approx) near the Central Market in the city centre. The rest of the day is yours."]],
        tip:"The tour ends about noon by the Mercado Central, which is closed Sundays. The old town is a short walk away, and the beach is about 20 minutes by taxi."},
     10:{tip:"Sagrada Família tickets are timed, so book ahead if you want to go inside. Hospital de Sant Pau is a ten-minute walk from there, then Park Güell or the Gothic Quarter before the farewell dinner."},
-    11:{set:["Early breakfast","Gate 1 transfer to Barcelona airport","Flight home"]}
+    11:{title:"The tour ends",stay:"Onward",set:["Breakfast","Check out, and on to the airport or wherever you go next"]}
   };
   DAYS.forEach(function(d){d.booked=[];var f=TENFIX[d.n];if(f)Object.keys(f).forEach(function(k){d[k]=f[k];});});
 }
@@ -3034,12 +3035,16 @@ function trHtml(){
   /* cover */
   h+='<div class="tr-cover"><canvas class="tr-cv" id="trcover"></canvas><div class="tr-covtx"><div class="tr-eye">Nov 22 – Dec 2, 2026 · El Gran Tour</div><h1>España<br><i>juntos</i></h1><p>'+esc(NAMES.a)+" &amp; "+esc(NAMES.b)+' · 11 days · 6 cities · one very long coach</p><div class="tr-live"><i></i>'+esc(liveTx)+'</div><button class="tr-play" id="trplay">▶ Play the tour</button><div class="tr-hint">or scroll ↓</div></div></div>';
   /* numbers */
-  var nums=[[11,"days"],[6,"cities"],[Math.round(total),"km city to city, in a straight line"],[4,"flights"],[stamps,"of 6 passport stamps"],[fb.n,"of 16 dishes tried"],[done,"places ticked off"],[shared,"photos shared"]];
+  /* flights: count what this space actually has. Another party may have one, six or none entered, so nothing here assumes our four. */
+  var FS=flights(),nfl=FS.length,cut=Date.UTC(2026,10,27),outF=FS.filter(function(f){return f.d<cut;}),retF=FS.filter(function(f){return f.d>=cut;});
+  function chain(l){var o=[];l.forEach(function(f,i){if(!i)o.push(f.f);o.push(f.t);});return o.join(" → ");}
+  function fday(ms,off){return new Date(ms+off*36e5).toLocaleDateString([],{weekday:"long",month:"short",day:"numeric",timeZone:"UTC"});}
+  var nums=[[11,"days"],[6,"cities"],[Math.round(total),"km city to city, in a straight line"],nfl?[nfl,nfl===1?"flight":"flights"]:[9,"nights in Spain"],[stamps,"of 6 passport stamps"],[fb.n,"of 16 dishes tried"],[done,"places ticked off"],[shared,"photos shared"]];
   h+='<div class="tr-sec"><div class="tr-k rv">The trip in numbers</div><div class="tr-nums">'+nums.map(function(n){return'<div class="tr-num rv"><b data-n="'+n[0]+'">0</b><span>'+n[1]+"</span></div>";}).join("")+'</div><div class="tr-prog rv"><div><i style="width:'+pct+'%"></i></div><span>'+(dn<1?"Not started yet":dn>11?"Trip complete":"Day "+dn+" of 11 · "+pct+"% of the way")+"</span></div></div>";
   /* route map */
   h+='<div class="tr-sec"><div class="tr-k rv">The route</div><h2 class="rv">Fly in to Madrid, loop south, follow the coast north, fly home from Barcelona</h2><div class="tr-map rv" id="trmap">'+trMap()+"</div></div>";
   /* arriving */
-  h+='<div class="tr-leg rv"><i>✈️</i><div><b>'+(TEN?"The flight to Madrid":"Raleigh → Atlanta → Madrid")+'</b><span>Overnight on Nov 22, landing the morning of Nov 23</span></div></div>';
+  h+='<div class="tr-leg rv"><i>✈️</i><div><b>'+(!TEN?"Raleigh → Atlanta → Madrid":outF.length?esc(chain(outF)):"Getting to Madrid")+'</b><span>'+(!TEN?"Overnight on Nov 22, landing the morning of Nov 23":outF.length?"Landing "+fday(outF[outF.length-1].a,outF[outF.length-1].to):"The tour starts in Madrid on Nov 23")+'</span></div></div>';
   /* city chapters */
   TRC.forEach(function(tc,ci){
     var city=tc[0],days=STOPS[ci][1],d0=DAYS[days[0]-1].date,d1=DAYS[days[days.length-1]-1].date,st=TODAY>d1?"past":TODAY<d0?"next":"now";
@@ -3067,7 +3072,7 @@ function trHtml(){
   var gp=gpoints();
   h+='<div class="tr-sec"><div class="tr-k rv">Meanwhile, on the coach</div><h2 class="rv">The scoreboard</h2><div class="tr-score rv">'+SIDES().map(function(p){return'<div><b>'+esc(NAMES[p])+"</b><span>"+gp[p]+" game points</span><span>Ladrillos nivel "+Math.min(bkNext(p),BKN)+"</span><span>¡Salta! "+sjStars(p)+"★</span></div>";}).join("")+'</div><p class="tr-blurb rv">'+(gp.a===gp.b?"Dead level on points. Somebody needs to settle this.":esc(NAMES[gp.a>gp.b?"a":"b"])+" is ahead by "+Math.abs(gp.a-gp.b)+". You can play the same games further down the main page.")+"</p></div>";
   /* home */
-  h+='<div class="tr-leg rv"><i>✈️</i><div><b>'+(TEN?"Barcelona → home":"Barcelona → New York → Raleigh")+'</b><span>Wednesday, Dec 2</span></div></div>';
+  h+='<div class="tr-leg rv"><i>✈️</i><div><b>'+(!TEN?"Barcelona → New York → Raleigh":retF.length?esc(chain(retF)):"Barcelona → home")+'</b><span>'+(!TEN?"Wednesday, Dec 2":retF.length?fday(retF[0].d,retF[0].fo):"The tour ends in Barcelona on Dec 2")+'</span></div></div>';
   h+='<div class="tr-end"><canvas class="tr-cv" data-scene="6"></canvas><div class="tr-covtx"><div class="tr-eye">'+(dn>11?"Fin":"To be continued")+"</div><h2>"+(dn>11?"That's a wrap":dn<1?"It all starts soon":"Home in "+Math.max(0,11-dn)+" day"+(11-dn===1?"":"s"))+'</h2><p>'+(dn>11?"Eleven days, six cities, and a lot of ham.":"This tour fills in as they go: photos, stamps and notes appear in each city.")+'</p><button class="tr-play" id="trclose2">Back to the live page</button><button class="tr-ghost" id="trshare">Share this tour</button></div></div>';
   return h;
 }
@@ -3427,8 +3432,8 @@ function drawNow(){
     var d=DAYS.filter(function(x){return x.date===ds;})[0];if(!d){el.innerHTML="";return;}
     var city=d.n===4?(h<15?"Córdoba":"Seville"):phCity(d.n),eve=d.set.filter(function(s){return/^Evening:/.test(s);})[0];
     if(h<7){st="Asleep, probably. It's the middle of the night in "+city+".";ic="🌙";}
-    else if(d.n===11){st="Packing up and heading for Barcelona airport.";ic="🧳";}
-    else if(d.n===2&&h<14){st="Just landed and settling into Madrid after the overnight flight.";ic="🛬";}
+    else if(d.n===11){st=TEN?"Last day of the tour: checking out in Barcelona.":"Packing up and heading for Barcelona airport.";ic="🧳";}
+    else if(d.n===2&&h<14){st=TEN?"Arriving and settling into Madrid.":"Just landed and settling into Madrid after the overnight flight.";ic="🛬";}
     else if(h<9){st="Breakfast at the hotel in "+city+".";ic="☕";}
     else if(d.drive&&h<15){st="On the coach to "+city+". "+d.drive+".";ic="🚌";}
     else if(h<13.5){st="Out on the morning plan: "+d.set[0].replace(/^\d{1,2}(:\d\d)? ?(AM|PM): /,"")+".";ic="🗺️";}
