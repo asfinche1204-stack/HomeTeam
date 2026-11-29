@@ -369,6 +369,8 @@ async function tripAuthed(req, res, m, sub, sc) {
 /* a couple's own password, never stored in the clear */
 function pwHash(pw, salt) { return crypto.scryptSync(String(pw), salt, 32).toString('base64url'); }
 function spaceCookie(sid) { const exp = String(Date.now() + 60 * 86400e3); return exp + '.' + sign('space:' + sid + ':' + exp + ':' + DB.spaces[sid].hash); }
+// Invite key: lets another phone in the same party sign in from a QR code or link without typing the password. It is tied to the password, so changing or resetting the password cancels every invite link.
+function inviteKey(sid) { return sign('invite:' + sid + ':' + DB.spaces[sid].hash).slice(0, 24); }
 function spaceCookieOk(req, sid) {
   const sp = DB.spaces[sid]; if (!sp) return false;
   const m = new RegExp('(?:^|;\\s*)hts_' + sid + '=([^;]+)').exec(req.headers.cookie || ''); if (!m) return false;
@@ -451,7 +453,7 @@ async function handle(req, res) {
     const salt = crypto.randomBytes(12).toString('base64url');
     await storePut('spaces', sid, { names: { a, b: bn }, people, salt, hash: pwHash(pw, salt), at: Date.now() });
     const secure = (req.headers['x-forwarded-proto'] || '').includes('https') ? '; Secure' : '';
-    return send(res, 200, { ok: true, sid }, { 'set-cookie': 'hts_' + sid + '=' + spaceCookie(sid) + '; Path=/; Max-Age=' + 60 * 86400 + '; HttpOnly; SameSite=Lax' + secure });
+    return send(res, 200, { ok: true, sid, k: inviteKey(sid) }, { 'set-cookie': 'hts_' + sid + '=' + spaceCookie(sid) + '; Path=/; Max-Age=' + 60 * 86400 + '; HttpOnly; SameSite=Lax' + secure });
   }
   // lost the link: find a space again from one first name and the password
   if (p === '/api/find' && m === 'POST') {
@@ -472,14 +474,14 @@ async function handle(req, res) {
     if (sub === '/login' && m === 'POST') {
       const b = await readJson(req).catch(() => ({}));
       if (!tryOk(req, 'login:' + sid, 20)) return send(res, 429, { error: 'Too many tries. Wait an hour and try again.' });
-      const good = Buffer.from(sp.hash), got = Buffer.from(pwHash(b.key || '', sp.salt));
+      const good = Buffer.from(b.k ? inviteKey(sid) : sp.hash), got = Buffer.from(b.k ? String(b.k) : pwHash(b.key || '', sp.salt));
       if (good.length !== got.length || !crypto.timingSafeEqual(good, got)) { await new Promise(r => setTimeout(r, 600)); return send(res, 401, { error: 'wrong passphrase' }); }
       const secure = (req.headers['x-forwarded-proto'] || '').includes('https') ? '; Secure' : '';
       return send(res, 200, { ok: true }, { 'set-cookie': 'hts_' + sid + '=' + spaceCookie(sid) + '; Path=/; Max-Age=' + 60 * 86400 + '; HttpOnly; SameSite=Lax' + secure });
     }
     if (await tripPublic(req, res, m, sub, sc, authed)) return;
     if (!authed) return send(res, 401, { error: 'locked', needsKey: true });
-    if (sub === '/state' && m === 'GET') { const trip = {}; sc.keys().forEach(id => { trip[id] = sc.get(id); }); return send(res, 200, { tenant: true, items: {}, trip, settings: { main: { names: sp.names } }, people: spacePeople(sp), push: { enabled: false } }, { 'cache-control': 'no-store' }); }
+    if (sub === '/state' && m === 'GET') { const trip = {}; sc.keys().forEach(id => { trip[id] = sc.get(id); }); return send(res, 200, { tenant: true, items: {}, trip, settings: { main: { names: sp.names } }, people: spacePeople(sp), invite: inviteKey(sid), push: { enabled: false } }, { 'cache-control': 'no-store' }); }
     if (sub === '/names' && m === 'PUT') {
       let b; try { b = await readJson(req, 1024); } catch (e) { return send(res, 400, { error: e.message }); }
       const a = cleanName(b.a), bn = cleanName(b.b); if (!a || !bn) return send(res, 400, { error: 'need both names' });
