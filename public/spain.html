@@ -2227,8 +2227,8 @@ function cbSvg(i,f,paint,sel){
 function drawPaint(){
   var el=$(VIS?"vpaint":"paint");if(!el)return;var me=GP()||"a";
   el.innerHTML='<div class="cbgal">'+ART.map(function(c,i){
-    var f=cbFill(i,me),n=f.filter(Boolean).length,pct=n===f.length?100:n?Math.min(99,Math.max(1,Math.round(n/f.length*100))):0,od=ME&&cbDoc(i,other());
-    return'<button class="cbt'+(pct===100?" fin":"")+'" data-cb="'+i+'">'+cbSvg(i,f,false)+"<b>"+esc(c.c)+"</b><small>"+(pct===100?"Finished":pct?pct+"%":"Start")+"</small>"+(od&&od.done?'<i class="av '+other()+'">'+esc(NAMES[other()].charAt(0))+"</i>":"")+"</button>";
+    var f=cbFill(i,me),n=f.filter(Boolean).length,pct=n===f.length?100:n?Math.min(99,Math.max(1,Math.round(n/f.length*100))):0,who=VIS||!ME?[]:SIDES().filter(function(x){var d=cbDoc(i,x);return d&&d.done;});
+    return'<button class="cbt'+(pct===100?" fin":"")+'" data-cb="'+i+'">'+cbSvg(i,f,false)+"<b>"+esc(c.c)+"</b><small>"+(pct===100?"Finished":pct?pct+"%":"Start")+"</small>"+(GRP?"":who.map(function(x,k){return'<i class="av '+x+'"'+(k?' style="right:16px"':"")+">"+esc(NAMES[x].charAt(0))+"</i>";}).join(""))+"</button>";
   }).join("")+"</div>";
 }
 function cbOpen(i){
