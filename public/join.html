@@ -24,7 +24,8 @@
 <style>
 :root{color-scheme:dark only;--ink:#081428;--teal:#2ec4b6;--teal2:#7fe3d8;--saff:#f5b942;--terra:#e8765c;--cream:#f7f0e3;--mute:#9db1c9;--line:rgba(255,255,255,.14);--serif:'Playfair Display',Georgia,serif;--sans:'Outfit',system-ui,-apple-system,sans-serif}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:radial-gradient(120% 80% at 10% 0%,rgba(46,196,182,.28),transparent 55%),radial-gradient(120% 80% at 100% 30%,rgba(232,118,92,.3),transparent 55%),var(--ink);color:var(--cream);font-family:var(--sans);font-weight:300;line-height:1.5}
+/* the scene: dusk over a Spanish skyline, painted on a canvas behind the form. The gradient here is what shows before it paints, or if it can't. */
+body{margin:0;min-height:100vh;background:linear-gradient(180deg,#07122a 0%,#1b2356 34%,#6a2f6b 58%,#d9623f 78%,#f5b942 100%) fixed;color:var(--cream);font-family:var(--sans);font-weight:300;line-height:1.5}
 .wrap{max-width:460px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 20px calc(40px + env(safe-area-inset-bottom))}
 .langs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:22px}
 .langs button{font:inherit;font-size:.82rem;padding:7px 12px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--cream)}
@@ -33,13 +34,16 @@ body{margin:0;min-height:100vh;background:radial-gradient(120% 80% at 10% 0%,rgb
 h1{font-family:var(--serif);font-size:clamp(2.6rem,13vw,3.6rem);line-height:1;margin:8px 0 4px;text-align:center;color:#fff;padding-bottom:.08em}
 h1 i{color:var(--saff)}
 .sub{text-align:center;color:var(--mute);margin:0 0 22px}
-.card{background:rgba(255,255,255,.065);border:1px solid var(--line);border-radius:24px;padding:22px 20px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}.wrap{position:relative;z-index:1}
+h1,.sub,.eye{text-shadow:0 2px 18px rgba(4,10,26,.75)}.sub{color:#dbe6f3!important}
+.langs button{background:rgba(8,20,40,.5)!important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.card{background:rgba(9,18,40,.56);border:1px solid rgba(255,255,255,.2);box-shadow:0 24px 60px -24px rgba(0,0,0,.7);border-radius:24px;padding:22px 20px;backdrop-filter:blur(14px) saturate(1.25);-webkit-backdrop-filter:blur(14px) saturate(1.25)}
 .card+.card{margin-top:14px}
 h2{font-family:var(--serif);font-size:1.45rem;margin:0 0 6px;color:#fff}
-p{margin:0 0 12px}.lead{color:var(--mute);font-size:.95rem}
+p{margin:0 0 12px}.lead{color:#c9d6e6;font-size:.95rem}
 ul{margin:0 0 4px;padding-inline-start:20px}li{margin-bottom:6px}
 label{display:block;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--teal2);margin:16px 0 6px}
-input{width:100%;font:inherit;font-size:1.05rem;color:#fff;background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:14px;padding:13px 14px;color-scheme:dark}
+input{width:100%;font:inherit;font-size:1.05rem;color:#fff;background:rgba(4,10,26,.55);border:1px solid var(--line);border-radius:14px;padding:13px 14px;color-scheme:dark}
 input:focus{outline:2px solid var(--teal);outline-offset:1px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .go{display:block;width:100%;margin-top:20px;padding:15px;border:0;border-radius:16px;font:inherit;font-weight:600;font-size:1.05rem;color:#2a1206;background:linear-gradient(120deg,var(--saff),var(--terra))}
@@ -53,6 +57,7 @@ a.t{color:var(--teal2)}
 </style>
 </head>
 <body>
+<canvas id="sky" aria-hidden="true"></canvas>
 <div class="wrap">
   <div class="langs" id="langs"></div>
   <div class="langs" style="margin-top:-12px"><button id="tx" aria-label="Text size" style="font-weight:600">Aa</button></div>
@@ -157,6 +162,41 @@ try{var qc=new URLSearchParams(location.search).get("c");if(qc)$("code").value=q
 function copy(inp,btn){var v=$(inp).value;function done(){var o=btn.textContent;btn.textContent=t("copied");setTimeout(function(){btn.textContent=o;},1500);}
   try{navigator.clipboard.writeText(v).then(done,function(){$(inp).select();});}catch(e){$(inp).select();}}
 $("copy1").onclick=function(){copy("mylink",this);};$("copy2").onclick=function(){copy("famlink",this);};
+})();
+</script>
+<script>
+/* Dusk over Spain, drawn once per size. Sky, sun, stars, two ranges of hills, then a skyline: a Moorish arcade, a bell tower, a dome, cypresses and palms. */
+(function(){
+var cv=document.getElementById("sky");if(!cv||!cv.getContext)return;
+function rnd(s){return function(){s=(s*16807)%2147483647;return(s-1)/2147483646;};}
+function draw(){
+  var W=window.innerWidth,H=window.innerHeight,d=Math.min(2,window.devicePixelRatio||1);cv.width=W*d;cv.height=H*d;
+  var c=cv.getContext("2d");c.setTransform(d,0,0,d,0,0);var r=rnd(77),hz=H*.74,u=Math.max(W,360)/390;
+  var g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,"#050d22");g.addColorStop(.3,"#161f52");g.addColorStop(.52,"#55296a");g.addColorStop(.66,"#b8473f");g.addColorStop(.75,"#f08a3c");g.addColorStop(.8,"#f7c35a");g.addColorStop(1,"#f7c35a");
+  c.fillStyle=g;c.fillRect(0,0,W,H);
+  for(var i=0;i<110;i++){var x=r()*W,y=r()*H*.42,a=(1-y/(H*.42))*(.35+r()*.6);c.fillStyle="rgba(255,244,220,"+a.toFixed(2)+")";c.beginPath();c.arc(x,y,r()<.12?1.5:.8,0,7);c.fill();}
+  var sx=W*.72,sy=hz-78*u,sg=c.createRadialGradient(sx,sy,0,sx,sy,W*.75);sg.addColorStop(0,"rgba(255,226,150,.95)");sg.addColorStop(.12,"rgba(255,190,96,.55)");sg.addColorStop(.45,"rgba(240,120,70,.16)");sg.addColorStop(1,"rgba(240,120,70,0)");
+  c.fillStyle=sg;c.fillRect(0,0,W,H);c.fillStyle="#fff1c4";c.beginPath();c.arc(sx,sy,30*u,0,7);c.fill();
+  c.fillStyle="rgba(255,214,150,.2)";for(i=0;i<5;i++){var cy=hz-(60+r()*150)*u,cx=r()*W,cw=(90+r()*150)*u;c.beginPath();c.ellipse(cx,cy,cw,5*u+r()*4*u,0,0,7);c.fill();}
+  function hills(base,amp,col,seed,step){var q=rnd(seed);c.fillStyle=col;c.beginPath();c.moveTo(0,H);var y=base;for(var x=0;x<=W+step;x+=step){y=base-amp*(.35+.65*Math.abs(Math.sin(x/W*3.1+seed))) - q()*amp*.25;c.lineTo(x,y);}c.lineTo(W,H);c.closePath();c.fill();}
+  hills(hz+6*u,70*u,"#6b2f5c",3,26*u);hills(hz+30*u,46*u,"#43204e",9,20*u);
+  var gy=hz+52*u;c.fillStyle="#1a1233";c.fillRect(0,gy,W,H-gy);
+  function cypress(x,h){c.beginPath();c.moveTo(x,gy-h);c.quadraticCurveTo(x+7*u,gy-h*.45,x+4*u,gy);c.lineTo(x-4*u,gy);c.quadraticCurveTo(x-7*u,gy-h*.45,x,gy-h);c.fill();}
+  function palm(x,h){c.lineWidth=3*u;c.strokeStyle="#1a1233";c.beginPath();c.moveTo(x,gy);c.quadraticCurveTo(x+5*u,gy-h*.5,x-2*u,gy-h);c.stroke();c.lineWidth=2.4*u;for(var k=0;k<7;k++){var an=Math.PI*(1.05+k*.15);c.beginPath();c.moveTo(x-2*u,gy-h);c.quadraticCurveTo(x-2*u+Math.cos(an)*14*u,gy-h+Math.sin(an)*14*u-6*u,x-2*u+Math.cos(an)*26*u,gy-h+Math.sin(an)*10*u+8*u);c.stroke();}}
+  function arcade(x,n,w,h){c.fillRect(x-4*u,gy-h-10*u,n*w+8*u,h+10*u);c.fillRect(x-7*u,gy-h-14*u,n*w+14*u,5*u);c.save();c.globalCompositeOperation="destination-out";for(var k=0;k<n;k++){var ax=x+k*w+w*.18,aw=w*.64;c.beginPath();c.moveTo(ax,gy-2*u);c.lineTo(ax,gy-h*.5);c.arc(ax+aw/2,gy-h*.5,aw*.56,Math.PI*.92,Math.PI*.08);c.lineTo(ax+aw,gy-2*u);c.closePath();c.fill();}c.restore();}
+  function tower(x,w,h){c.fillRect(x,gy-h,w,h);c.fillRect(x-3*u,gy-h-4*u,w+6*u,5*u);c.fillRect(x+w*.2,gy-h-22*u,w*.6,20*u);c.beginPath();c.arc(x+w/2,gy-h-22*u,w*.34,Math.PI,0);c.fill();c.fillRect(x+w/2-1*u,gy-h-22*u-w*.34-10*u,2*u,12*u);
+    c.save();c.globalCompositeOperation="destination-out";for(var k=0;k<3;k++){c.beginPath();c.arc(x+w/2,gy-h+(18+k*26)*u,w*.16,Math.PI,0);c.rect(x+w/2-w*.16,gy-h+(18+k*26)*u,w*.32,9*u);c.fill();}c.restore();}
+  function dome(x,w,h){c.fillRect(x,gy-h,w,h);c.beginPath();c.arc(x+w/2,gy-h,w*.42,Math.PI,0);c.fill();c.fillRect(x+w/2-1.2*u,gy-h-w*.42-12*u,2.4*u,14*u);c.fillRect(x-6*u,gy-h*.55,6*u,h*.55);c.fillRect(x+w,gy-h*.55,6*u,h*.55);}
+  /* the skyline is drawn on its own layer so the arches can be cut clean through to the sky */
+  var L=document.createElement("canvas");L.width=cv.width;L.height=cv.height;var main=c;c=L.getContext("2d");c.setTransform(d,0,0,d,0,0);c.fillStyle="#1a1233";c.strokeStyle="#1a1233";
+  var s=W/390;arcade(W*.04,5,22*u,46*u);tower(W*.04+118*u,22*u,112*u);dome(W*.52,54*u,58*u);arcade(W*.52+66*u,Math.max(3,Math.round(4*s)),20*u,38*u);
+  cypress(W*.33,70*u);cypress(W*.37,54*u);cypress(W*.45,82*u);cypress(W*.93,64*u);palm(W*.24,84*u);palm(W*.86,96*u);palm(W*.985,70*u);
+  c=main;c.drawImage(L,0,0,W,H);
+  /* foreground: a band of azulejo tile along the ground, fading into the dark */
+  var ty=gy+10*u,ts=18*u;for(var x2=-ts;x2<W+ts;x2+=ts){for(var row=0;row<2;row++){var yy=ty+row*ts,xx=x2+(row?ts/2:0);c.strokeStyle="rgba(46,196,182,"+(row?.16:.3)+")";c.lineWidth=1;c.beginPath();c.moveTo(xx,yy+ts/2);c.lineTo(xx+ts/2,yy);c.lineTo(xx+ts,yy+ts/2);c.lineTo(xx+ts/2,yy+ts);c.closePath();c.stroke();c.fillStyle="rgba(245,185,66,"+(row?.14:.3)+")";c.beginPath();c.arc(xx+ts/2,yy+ts/2,1.6*u,0,7);c.fill();}}
+  var v=c.createLinearGradient(0,0,0,H);v.addColorStop(0,"rgba(4,9,24,.5)");v.addColorStop(.3,"rgba(4,9,24,.12)");v.addColorStop(.7,"rgba(4,9,24,0)");v.addColorStop(1,"rgba(4,9,24,.55)");c.fillStyle=v;c.fillRect(0,0,W,H);
+}
+var t;draw();window.addEventListener("resize",function(){clearTimeout(t);t=setTimeout(draw,150);});
 })();
 </script>
 </body>
