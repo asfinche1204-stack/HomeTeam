@@ -1515,7 +1515,24 @@ function tick(){
   }else{c.innerHTML="";n.textContent="Bienvenidos a casa.";}
 }
 /* ---------- map ---------- */
-function curStop(){var c=-1;STAMPS.forEach(function(s,i){if(TODAY>=s[1])c=i;});if(TODAY==="2026-11-25")c=1;return c;}
+/* The coach legs: [from stop, day, hour and minute it leaves, hour and minute it arrives], Spanish time, from the tour director's sheets.
+   A city only counts as reached once the coach has arrived, and during a drive the coach sits part-way along the road. */
+var DRIVES=[[0,25,8,0,14,0],[1,25,16,30,18,30],[2,27,8,0,11,30],[3,28,8,15,16,15],[4,30,8,30,13,30]];
+var MAPVIA={3:[[-3.19,37.317],[-1.6,37.75],[-0.48,38.35]],4:[[-0.25,40.0],[0.45,40.85],[1.2,41.25]]};
+function mapXY(lon,lat){return[+((lon+10.4)*26).toFixed(1),+((44.4-lat)*35).toFixed(1)];}
+function drvT(d,i){return Date.UTC(2026,10,d[1],d[i]-1,d[i+1]);}
+function curStop(){var c=-1,now=Date.now();if(now>=Date.UTC(2026,10,22,23,0))c=0;DRIVES.forEach(function(d){if(now>=drvT(d,4))c=d[0]+1;});return c;}
+/* null unless the coach is on the road right now; else the leg, how far along it is (0 to 1), where that is on the map, and the road covered so far */
+function drivePos(){
+  var now=Date.now(),d=DRIVES.filter(function(x){return now>=drvT(x,2)&&now<drvT(x,4);})[0];if(!d)return null;
+  var i=d[0],f=(now-drvT(d,2))/(drvT(d,4)-drvT(d,2)),pt=[mapXY(CITIES[i][1],CITIES[i][2])];
+  (MAPVIA[i]||[]).forEach(function(v){pt.push(mapXY(v[0],v[1]));});pt.push(mapXY(CITIES[i+1][1],CITIES[i+1][2]));
+  var len=[],tot=0,k;for(k=1;k<pt.length;k++){len.push(Math.hypot(pt[k][0]-pt[k-1][0],pt[k][1]-pt[k-1][1]));tot+=len[k-1];}
+  var go=f*tot,path="M"+pt[0][0]+" "+pt[0][1],xy=pt[0];
+  for(k=1;k<pt.length;k++){if(go>=len[k-1]){go-=len[k-1];xy=pt[k];path+=" L"+xy[0]+" "+xy[1];}else{var r=go/len[k-1];xy=[+(pt[k-1][0]+(pt[k][0]-pt[k-1][0])*r).toFixed(1),+(pt[k-1][1]+(pt[k][1]-pt[k-1][1])*r).toFixed(1)];path+=" L"+xy[0]+" "+xy[1];break;}}
+  return{from:i,f:f,xy:xy,path:path,left:Math.max(1,Math.round((drvT(d,4)-now)/6e4))};
+}
+var MAPKEY="";function mapKey(){var d=drivePos();return curStop()+"|"+(d?d.xy.join(","):"");}
 function drawMap(){
   var out=[[-9.3,43.2],[-8,43.75],[-5.8,43.6],[-3.8,43.45],[-1.8,43.4],[0.7,42.75],[3.2,42.4],[3.15,41.9],[2.2,41.3],[0.9,41.0],[0.2,40.2],[-0.3,39.5],[0.2,38.8],[-0.5,38.3],[-0.7,37.6],[-1.9,37.0],[-2.4,36.75],[-4.4,36.7],[-5.35,36.1],[-6.0,36.2],[-6.4,36.9],[-7.4,37.2],[-8.9,37.0],[-8.8,38.5],[-9.5,38.8],[-8.9,40.2],[-8.7,41.2],[-8.9,42.0],[-9.3,43.0]];
   function P(lon,lat){return[((lon+10.4)*26).toFixed(1),((44.4-lat)*35).toFixed(1)];}
@@ -1525,14 +1542,14 @@ function drawMap(){
   var LAB=[[13,0,"start"],[12,-13,"start"],[-13,5,"end"],[13,9,"start"],[-13,0,"end"],[-13,-2,"end"]];
   function line(a,b){var s="";for(var i=a;i<=b;i++){var q=pts[i];s+=(i===a?"M":"L")+q[0]+" "+q[1]+" ";if(i<b&&VIA[i])VIA[i].forEach(function(v){var w=P(v[0],v[1]);s+="L"+w[0]+" "+w[1]+" ";});}return s;}
   var land=out.map(function(p,i){var q=P(p[0],p[1]);return(i?"L":"M")+q[0]+" "+q[1];}).join(" ")+"Z";
-  var pts=CITIES.map(function(c){return P(c[1],c[2]);}),c=curStop(),last=pts.length-1;
+  var pts=CITIES.map(function(c){return P(c[1],c[2]);}),c=curStop(),last=pts.length-1,DR=drivePos();MAPKEY=mapKey();
   var m=P(-3.70,40.42),t=P(-4.02,39.86);
   var h='<svg viewBox="0 0 380 310" role="img" aria-label="Map of the route through Spain"><path class="land" d="'+land+'"/>'+
-    '<path class="todo" d="'+line(Math.max(c,0),last)+'"/>'+(c>0?'<path class="route" d="'+line(0,c)+'"/>':"");
+    '<path class="todo" d="'+line(Math.max(c,0),last)+'"/>'+(c>0?'<path class="route" d="'+line(0,c)+'"/>':"")+(DR?'<path class="route" d="'+DR.path+'"/>':"");
   CITIES.forEach(function(ci,i){
     var q=pts[i],lb=LAB[i],dx=lb[0],dy=lb[1],an=lb[2];
-    h+='<g class="pin'+(i===c?" cur":i<c?" been":"")+'" data-day="'+ci[3]+'" tabindex="0" role="button" aria-label="'+ci[0]+'"><circle class="h" cx="'+q[0]+'" cy="'+q[1]+'" r="5" style="animation-delay:'+(i*.4)+'s"/><circle class="c" cx="'+q[0]+'" cy="'+q[1]+'" r="5"/>'+
-       '<text class="n" x="'+(+q[0]+dx)+'" y="'+(+q[1]+dy-5)+'" text-anchor="'+an+'">'+(i===c?"WE ARE HERE":"STOP "+(i+1))+'</text><text x="'+(+q[0]+dx)+'" y="'+(+q[1]+dy+7)+'" text-anchor="'+an+'">'+ci[0]+'</text></g>';
+    h+='<g class="pin'+(i===c&&!DR?" cur":i<=c?" been":"")+'" data-day="'+ci[3]+'" tabindex="0" role="button" aria-label="'+ci[0]+'"><circle class="h" cx="'+q[0]+'" cy="'+q[1]+'" r="5" style="animation-delay:'+(i*.4)+'s"/><circle class="c" cx="'+q[0]+'" cy="'+q[1]+'" r="5"/>'+
+       '<text class="n" x="'+(+q[0]+dx)+'" y="'+(+q[1]+dy-5)+'" text-anchor="'+an+'">'+(i===c&&!DR?"WE ARE HERE":DR&&i===c+1?"IN "+(DR.left>=60?Math.floor(DR.left/60)+" H "+(DR.left%60?DR.left%60+" MIN":""):DR.left+" MIN"):"STOP "+(i+1))+'</text><text x="'+(+q[0]+dx)+'" y="'+(+q[1]+dy+7)+'" text-anchor="'+an+'">'+ci[0]+'</text></g>';
   });
   /* stops made on the way from Granada to Valencia: smaller markers, not overnight stays */
   WAYS.forEach(function(w){var q=P(w[1],w[2]);h+='<g class="way'+(TODAY>="2026-11-28"?" been":"")+'"><circle cx="'+q[0]+'" cy="'+q[1]+'" r="3.2"/><text x="'+(+q[0]+w[3])+'" y="'+(+q[1]+w[4])+'">'+w[0]+"</text></g>";});
@@ -1553,11 +1570,15 @@ function drawMap(){
   }else if(TODAY>="2026-12-02"){
     h+='<path class="fly" d="'+outP+'"/><g class="coach" transform="translate('+B[0]+","+B[1]+')">'+op("1;1;0","0;.4;1",'dur="1.6s" fill="freeze"')+COACH+"</g>";
     h+='<g class="air" opacity="0"><animateMotion dur="3s" begin="1.2s" fill="freeze" rotate="auto" path="'+outP+'"/>'+op("0;0;1;1;0","0;.28;.32;.95;1",'dur="4.2s" fill="freeze"')+PLANE+"</g>";
+  }else if(DR){
+    /* on the road: the coach sits where the clock puts it, and moves on as the minutes pass */
+    h+='<g class="coach" transform="translate('+DR.xy[0]+","+DR.xy[1]+')">'+COACH+"</g>";
   }else{
-    var mv=c>0?'<animateMotion dur="2.6s" begin="0.5s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".4 0 .2 1" path="'+line(c-1,c)+'"/>':"";
-    h+='<g class="coach" transform="translate('+(c>0?"0,0":M[0]+","+M[1])+')"><g>'+mv+COACH+"</g></g>";
+    var mv=c>0&&!drawMap.quiet?'<animateMotion dur="2.6s" begin="0.5s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".4 0 .2 1" path="'+line(c-1,c)+'"/>':"";
+    h+='<g class="coach" transform="translate('+(mv?"0,0":pts[Math.max(c,0)][0]+","+pts[Math.max(c,0)][1])+')"><g>'+mv+COACH+"</g></g>";
   }
   $("map").innerHTML=h+"</svg>";
+  if(!drawMap.on){drawMap.on=1;setInterval(function(){if(mapKey()!==MAPKEY){drawMap.quiet=1;drawMap();}},30000);}else return;
   $("map").addEventListener("click",function(e){var g=e.target.closest(".pin");if(!g)return;if(VIS){vdGo(+g.getAttribute("data-day"),true);return;}UI.day=+g.getAttribute("data-day");saveUI();go("days");});
 }
 /* live forecast from Open-Meteo (free, no key); falls back to the late-November normals in WX */
@@ -3153,8 +3174,9 @@ function trMap(){
   pts.forEach(function(q,i){d+=(i?"L":"M")+q[0]+" "+q[1]+" ";if(VIA[i])VIA[i].forEach(function(v){var w=P(v[0],v[1]);d+="L"+w[0]+" "+w[1]+" ";});});
   var land=out.map(function(p,i){var q=P(p[0],p[1]);return(i?"L":"M")+q[0]+" "+q[1];}).join(" ")+"Z",M=pts[0],B=pts[5];
   var h='<svg viewBox="-10 0 400 310" role="img" aria-label="Map of the route"><path class="land" d="'+land+'"/><path class="tr-fly" pathLength="1" d="M-24 92Q90 40 '+M[0]+" "+M[1]+'"/><path class="tr-road" pathLength="1" d="'+d+'"/><path class="tr-fly out" pathLength="1" d="M'+B[0]+" "+B[1]+'Q250 -6 -30 36"/>';
-  pts.forEach(function(q,i){var lb=LAB[i];h+='<g class="tr-pin'+(i===c?" cur":i<c?" been":"")+'" style="--d:'+(1.1+i*.55)+'s" data-goci="'+i+'"><circle r="'+(i===c?7:5)+'" cx="'+q[0]+'" cy="'+q[1]+'"/><text x="'+(q[0]+lb[0])+'" y="'+(q[1]+lb[1])+'" text-anchor="'+lb[2]+'">'+(i+1)+" "+CITIES[i][0]+"</text></g>";});
+  pts.forEach(function(q,i){var lb=LAB[i];h+='<g class="tr-pin'+(i===c&&!drivePos()?" cur":i<=c&&i!==c||i===c&&drivePos()?" been":"")+'" style="--d:'+(1.1+i*.55)+'s" data-goci="'+i+'"><circle r="'+(i===c&&!drivePos()?7:5)+'" cx="'+q[0]+'" cy="'+q[1]+'"/><text x="'+(q[0]+lb[0])+'" y="'+(q[1]+lb[1])+'" text-anchor="'+lb[2]+'">'+(i+1)+" "+CITIES[i][0]+"</text></g>";});
   WAYS.forEach(function(w,wi){var q=P(w[1],w[2]);h+='<g class="tr-pin tr-way'+(TODAY>="2026-11-28"?" been":"")+'" style="--d:'+(3+wi*.25)+'s"><circle r="3.4" cx="'+q[0]+'" cy="'+q[1]+'"/><text x="'+(q[0]+w[3])+'" y="'+(q[1]+w[4])+'" style="font-size:9.5px;font-weight:500">'+w[0]+"</text></g>";});
+  var DR=drivePos();if(DR)h+='<g transform="translate('+DR.xy[0]+","+DR.xy[1]+')"><g class="tr-pin tr-bus" style="--d:4.4s;cursor:default"><circle r="9"/><text y="4" text-anchor="middle" style="font-size:11px">🚌</text></g></g>';
   return h+"</svg>";
 }
 /* one scene: sky, far hills, the city's skyline, its landmark, and Azu walking through as you scroll */
