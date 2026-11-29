@@ -1093,9 +1093,11 @@ var DAYS=[
        ["Central Market building","One of Europe's oldest food markets, in a Modernist hall with stained glass and ceramic tiling. Closed Sundays, so today it is the outside only.","see"]],
  booked:[["14:00","Paella lunch at La Pepica","Table for two on the beachfront, held until 4:00 PM. Allow about 20 minutes by taxi from the old town. Cancelling inside 24 hours or not showing costs €15 each."]],
  tip:"The tour ends about noon by the Mercado Central, which is closed Sundays, so there's nothing to see inside. That leaves two hours before La Pepica at 2:00: wander the old town, then allow 20 minutes by taxi to the beach."},
-{n:9,date:"2026-11-30",dow:"Mon",city:"Barcelona",title:"Up the coast to Barcelona",stay:"Barcelona",hotel:"Hotel Negresco Princess",meals:["Breakfast"],drive:"About 4 hrs by coach",
- set:["Drive along the Mediterranean coast","Panoramic tour: Old Harbor, Plaça Catalunya, Casa Batlló","La Sagrada Família (outside only) and Montjuïc Hill"],
- free:"Rest of the day and evening.",
+{n:9,date:"2026-11-30",dow:"Mon",city:"Barcelona",title:"Up the coast to Barcelona",stay:"Barcelona",hotel:"Hotel Negresco Princess",meals:["Breakfast"],drive:"About 5 hrs by coach, with one stop",
+ set:["8:30 AM: Coach leaves for Barcelona along the Mediterranean coast, about 5 hours with one stop","Around 1:30 PM: arrive in Barcelona, free time for lunch","3:00 PM: Barcelona city tour with a local guide: Old Harbor, Plaça Catalunya, Casa Batlló, La Sagrada Família (outside only) and Montjuïc Hill","After the tour: check in at the hotel, dinner at leisure"],
+ sched:[["07:00","Breakfast opens. No wake-up call, so set your own alarm."],["07:30","Bags out: suitcases outside your door by 7:30.",20],["08:30","Coach leaves for Barcelona. About 5 hours including one stop.",20],["13:30","Arrive in Barcelona (approx). Free time for lunch on your own."],["15:00","Coach leaves for the Barcelona city tour with a local guide.",20],["","After the city tour, check in at the hotel. Dinner at leisure."]],
+ wake:"06:30",
+ free:"About an hour and a half for lunch on arrival, then the evening after the city tour.",
  open:[["Gothic Quarter wander","Cathedral, Plaça Reial, Roman walls. Best at dusk when the lanes light up.","see"],
        ["El Born tapas","El Xampanyet for cava and anchovies, then Bar del Pla. Go early; they fill fast.","eat"],
        ["Passeig de Gràcia by night","Casa Batlló and La Pedrera lit up, a short walk from the hotel.","see"],
@@ -1106,8 +1108,9 @@ var DAYS=[
        ["Suculent or Dos Pebrots","Two sit-down dinners in the Raval from chefs out of the elBulli world. Reserve, and check which is open Monday.","eat","b"]],
  tip:"Picasso Museum is closed Mondays. Save it for tomorrow if it's on the list."},
 {n:10,date:"2026-12-01",dow:"Tue",city:"Barcelona",title:"Barcelona, our day",stay:"Barcelona",hotel:"Hotel Negresco Princess",meals:["Breakfast","Dinner"],drive:"",
- set:["Full day at leisure","Evening: farewell dinner with the Tour Manager"],
- free:"All day until the farewell dinner.",
+ set:["Full day at leisure, or the Montserrat optional in the morning","7:45 PM: meet in the lobby for the farewell dinner"],
+ sched:[["07:00","Breakfast opens, until 10:30. No wake-up call, so set your own alarm."],["07:45","Montserrat optional leaves, for those who signed up ($86.90 per person; tell the tour director to join). Bring your radios (whispers)."],["12:30","Montserrat optional is back at the hotel (approx)."],["19:45","Everyone meets in the lobby for the farewell dinner at Dolça Herminia, Carrer de les Magdalenes 27, near the hotel.",30]],
+ free:"All day until the 7:45 PM lobby meet for the farewell dinner.",
  open:[["Inside La Sagrada Família","Booked: guided tour at 9:45 AM, then the Passion tower at 11:15. The single best thing in Barcelona.","see"],
        ["Park Güell","Gaudí's mosaic terrace over the city. Timed entry; mornings have the best light.","see"],
        ["La Boqueria","Market off Las Ramblas. Go before noon; eat at a counter like El Quim.","eat"],
@@ -1120,6 +1123,7 @@ var DAYS=[
  booked:[["09:45","Sagrada Família guided tour","English guided tour. Be at the Carrer de la Marina entrance by 9:15 AM. Bring passports: the tickets are named and they check photo ID."],["11:15","Sagrada Família, Passion tower","Tower visit on the same ticket. Lift up, stairs down."]],
  tip:"Sagrada Família takes the morning. Hospital de Sant Pau is a ten-minute walk from there, then Park Güell or the Gothic Quarter before the farewell dinner."},
 {n:11,date:"2026-12-02",dow:"Wed",city:"Home",title:"Fly home",stay:"Home",meals:["Breakfast"],drive:"",
+ sched:[["07:00","Breakfast opens, until 10:30. Leaving earlier? Ask the tour director about a take-away breakfast, and about your transfer time."]],
  set:["Early breakfast","Gate 1 transfer to Barcelona airport","10:35 AM: DL 169 to New York JFK, 9 hours, landing 1:35 PM Eastern","At JFK: immigration, collect and re-check bags. Layover of 3 hours 9 minutes","4:44 PM: DL 5150 to Raleigh-Durham, landing 6:42 PM"],
  open:[["Liquids go in the checked bag","Olive oil, wine and anything spreadable won't clear security in a carry-on.","do"],
        ["Spend the coins","Airport coffee and one last jamón sandwich.","eat"]],
@@ -1329,7 +1333,7 @@ if(TEN){
     8:{sched:[["07:00","Breakfast opens. No wake-up call, so set your own alarm."],["09:30","Coach leaves for the city tour. Bring your radios (whispers).",30],["12:00","Tour ends (approx) near the Central Market in the city centre. The rest of the day is yours."]],
        tip:"The tour ends about noon by the Mercado Central, which is closed Sundays. The old town is a short walk away, and the beach is about 20 minutes by taxi."},
     10:{tip:"Sagrada Família tickets are timed, so book ahead if you want to go inside. Hospital de Sant Pau is a ten-minute walk from there, then Park Güell or the Gothic Quarter before the farewell dinner."},
-    11:{title:"The tour ends",stay:"Onward",set:["Breakfast","Check out, and on to the airport or wherever you go next"]}
+    11:{title:"The tour ends",stay:"Onward",set:["Breakfast, 7:00 to 10:30 AM","Check out, and on to the airport or wherever you go next"]}
   };
   DAYS.forEach(function(d){d.booked=[];var f=TENFIX[d.n];if(f)Object.keys(f).forEach(function(k){d[k]=f[k];});});
   /* ideas are shared tour-wide, but "Booked: La Pepica at 2:00 PM" is our table, not theirs: drop any sentence about a booking of ours from every idea */
