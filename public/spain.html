@@ -1398,6 +1398,8 @@ function load(){
     if(!r.ok)throw 0;
     return r.json().then(function(j){
       loading=false;
+      /* on the trip domain there is no Home Team to go back to */
+      if(j.onTripHost){var hb=document.querySelector(".pill.mine");if(hb)hb.style.display="none";}
       if(!j||typeof j!=="object"||!j.items)throw 0;
       var nm=j.settings&&j.settings.main&&j.settings.main.names;
       if(nm){if(nm.a)NAMES.a=String(nm.a);if(nm.b)NAMES.b=String(nm.b);}

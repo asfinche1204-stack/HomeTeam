@@ -441,14 +441,17 @@ async function spaceDelete(sid) {
   await storeDel('spaces', sid); const set = tclients.get(sid); if (set) { set.forEach(r => { try { r.end(); } catch (e) {} }); tclients.delete(sid); }
 }
 
+// the owners' own trip page and the routes it calls, so their trip opens on the trip domain too
+const OWN_TRIP_RE = /^\/(spain|follow)\/?$|^\/api\/(login|logout|state|events|trip-public|tour(\/.*)?|photo(\/.*)?|visit\/(like|comment)|doc\/trip\/.+|doc\/settings\/trip|push\/(subscribe|unsubscribe|test)|spaces(\/.*)?)$/;
 async function handle(req, res) {
   const url = new URL(req.url, 'http://x');
   const p = url.pathname, m = req.method;
   const tripSite = TRIP_ONLY || TRIP_HOSTS.includes(String(req.headers.host || '').toLowerCase().replace(/:\d+$/, ''));
   if (tripSite) {
-    // only the sign-up page, the spaces, and the files they need; nothing of Home Team is reachable here
+    // only the sign-up page, the spaces, the owners' own trip (behind the Home Team passphrase, like anywhere else) and the files they need;
+    // the rest of Home Team (the planner, calendar, places) is not reachable here
     if (p === '/' || p === '/index.html') { res.writeHead(302, { location: '/join' }); return res.end(); }
-    const okPage = p === '/join' || p === '/healthz' || p === '/api/find' || /^\/t\/[a-z0-9]{8}(\/follow)?\/?$/.test(p) || p === '/api/join' || p.startsWith('/api/t/') || p.startsWith('/api/admin/spaces') || (/^\/[A-Za-z0-9._-]+\.(png|jpg|svg|ico|webmanifest|woff2?)$/.test(p) || p === '/qr.js');
+    const okPage = p === '/join' || p === '/healthz' || p === '/api/find' || OWN_TRIP_RE.test(p) || /^\/t\/[a-z0-9]{8}(\/follow)?\/?$/.test(p) || p === '/api/join' || p.startsWith('/api/t/') || p.startsWith('/api/admin/spaces') || (/^\/[A-Za-z0-9._-]+\.(png|jpg|svg|ico|webmanifest|woff2?)$/.test(p) || p === '/qr.js');
     if (!okPage) return send(res, 404, { error: 'not found' });
   } else if (TRIP_REMOTE && (p === '/join' || /^\/t\//.test(p))) { res.writeHead(302, { location: TRIP_SITE_URL + p }); return res.end(); }
   else if (TRIP_REMOTE && (p === '/api/join' || p === '/api/find' || p.startsWith('/api/t/'))) return send(res, 404, { error: 'not found' });
@@ -544,7 +547,7 @@ async function handle(req, res) {
   if (p === '/api/logout' && m === 'POST') return send(res, 200, { ok: true }, { 'set-cookie': 'ht=; Path=/; Max-Age=0' });
   if (p.startsWith('/api/')) {
     if (!cookieOk(req)) return send(res, 401, { error: 'locked', needsKey: !!KEY });
-    if (p === '/api/state' && m === 'GET') { const out = {}; COLLS.filter(c => !PRIVATE_COLLS.includes(c)).forEach(c => { out[c] = DB[c]; }); out.pushDevices = Object.values(DB.push).map(r => ({ person: r.person, ua: r.ua || '', createdAt: r.createdAt })); out.push = { enabled: push.enabled, publicKey: push.status.publicKey }; out.calendar = calendar.status; out.tripSite = { url: TRIP_SITE_URL, remote: TRIP_REMOTE, envCode: !!process.env.TRIP_GROUP_CODE, code: groupCode() }; out.locked = !!KEY; out.version = VERSION; out.build = BUILD; return send(res, 200, out); }
+    if (p === '/api/state' && m === 'GET') { const out = {}; COLLS.filter(c => !PRIVATE_COLLS.includes(c)).forEach(c => { out[c] = DB[c]; }); out.pushDevices = Object.values(DB.push).map(r => ({ person: r.person, ua: r.ua || '', createdAt: r.createdAt })); out.push = { enabled: push.enabled, publicKey: push.status.publicKey }; out.calendar = calendar.status; out.onTripHost = tripSite; out.tripSite = { url: TRIP_SITE_URL, remote: TRIP_REMOTE, envCode: !!process.env.TRIP_GROUP_CODE, code: groupCode() }; out.locked = !!KEY; out.version = VERSION; out.build = BUILD; return send(res, 200, out); }
     if (p === '/api/push/subscribe' && m === 'POST') {
       let body; try { body = await readJson(req, 16384); } catch (e) { return send(res, 400, { error: e.message }); }
       if (!push.enabled) return send(res, 200, { ok: false, reason: 'push not configured' });
