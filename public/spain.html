@@ -568,6 +568,7 @@ html{overscroll-behavior-y:contain}
 .tr-blurb{font-size:1.05rem;line-height:1.55;color:var(--cream);margin:0}
 .tr-plan{margin:0;padding:0;list-style:none}.tr-plan li{position:relative;padding:7px 0 7px 22px;line-height:1.4;border-left:2px solid rgba(46,196,182,.4);margin-left:5px}
 .tr-plan li::before{content:"";position:absolute;left:-7px;top:13px;width:12px;height:12px;border-radius:50%;background:var(--teal);border:2px solid #060c18}
+.tr-site{margin:0 0 6px;border-radius:16px;overflow:hidden;background:rgba(255,255,255,.05);border:1px solid var(--line)}.tr-site img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover}.tr-site figcaption{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;padding:9px 12px;font-size:.84rem}.tr-site figcaption b{font-weight:500;color:#fff}.tr-site figcaption a,.rcred a{color:var(--mute);font-size:.72rem;text-decoration:none}.rcred{margin-top:6px}.rsite div{aspect-ratio:4/3!important}
 .tr-chips{display:flex;flex-wrap:wrap;gap:7px}.tr-chips span{padding:6px 11px;border-radius:99px;background:rgba(46,196,182,.15);border:1px solid rgba(46,196,182,.45);font-size:.82rem}
 .tr-ph{display:flex;gap:8px;overflow-x:auto;margin:0 -22px;padding:0 22px 6px;scrollbar-width:none}.tr-ph .pht{flex:0 0 46%;aspect-ratio:1;border-radius:14px;overflow:hidden;position:relative}.tr-ph .pht img{width:100%;height:100%;object-fit:cover;display:block}
 .tr-none{margin-top:16px;font-size:.85rem;color:var(--mute)}
@@ -1923,8 +1924,11 @@ function recapSlides(){
   var phSlides=[];phGroups(PL).forEach(function(g){for(var k=0;k<g.items.length&&phSlides.length<14;k+=4){var ch=g.items.slice(k,k+4).map(function(x){return x[0];}),cap=ch.filter(function(p){return p.m.cap;}).map(function(p){return p.m.cap;})[0];
     phSlides.push('<small>'+esc(g.c)+'</small><div class="rph n'+ch.length+'">'+ch.map(function(p){return'<div><img src="'+phSrc(p.id,"f")+'" alt=""></div>';}).join("")+"</div>"+(cap?'<div class="rcap">'+esc(cap)+"</div>":""));}});
   function num(n,l){return n?'<div><b data-n="'+n+'">0</b><span>'+l+"</span></div>":"";}
+  /* the tour's own stops, one slide per city reached, so there is a story to play before any photos are added */
+  var tv=0;STOPS.forEach(function(sp,ci){if(!cityReached(ci))return;tv+=SITES[ci][3].length;
+    S.push("<small>"+esc(sp[0])+'</small><div class="rph n1 rsite"><div><img src="'+siteImg(ci,900)+'" alt="" onerror="this.parentNode.parentNode.style.display=\'none\'"></div></div><div class="rcap">'+esc(SITES[ci][0])+'</div><p style="margin-top:8px">'+SITES[ci][3].map(function(x){return"✓ "+esc(x);}).join(" &nbsp; ")+'</p><div class="rcred">'+siteCredit(ci)+"</div>");});
   phSlides.forEach(function(x){S.push(x);});
-  S.push("<small>By the numbers</small><div class=\"nums\">"+num(6,"cities")+num(1000,"miles by coach, roughly")+num(st,"stamps together")+num(done.length,"places we did")+num(bk,"bookings")+num(pc.length,"postcards flipped")+num(notes,"sealed notes")+"</div>");
+  S.push("<small>By the numbers</small><div class=\"nums\">"+num(6,"cities")+num(1000,"miles by coach, roughly")+num(tv,"visits with the tour")+num(st,"stamps together")+num(done.length,"places we did")+num(bk,"bookings")+num(pc.length,"postcards flipped")+num(notes,"sealed notes")+"</div>");
   for(var i=0;i<done.length;i+=6)S.push("<small>We actually did this</small><ul>"+done.slice(i,i+6).map(function(x){return"<li><em>"+esc(x[0])+"</em>"+esc(x[1])+"</li>";}).join("")+"</ul>");
   var fbs=fbStats();
   if(fbs.n)S.push("<small>Bingo de tapas</small><div class=\"nums\"><div><b data-n=\""+fbs.n+"\">0</b><span>of 16 dishes tried</span></div><div><b data-n=\""+fbs.lines+"\">0</b><span>bingo lines</span></div></div><p>"+FOOD.filter(function(f,i){return fbs.got[i];}).map(function(f){return esc(f[0]);}).slice(0,8).join(" · ")+"</p>");
@@ -3042,6 +3046,19 @@ $("game").addEventListener("touchstart",function(e){if(SJ&&e.target.closest("#sj
    Opens over the page (visitors: the big card at the top, or /follow#tour). Built only from what visitors may see:
    the public plan, stamps, ticked-off places, shared photos, updates, food bingo and game scores. No hotels, no bookings. */
 var TR=null;
+/* What every traveller on this Gate 1 tour sees, city by city, so a tour or recap is never empty before someone adds their own photos.
+   One freely licensed photo of the main site per city, loaded from Wikimedia Commons with the photographer credited and linked to the source page.
+   [site name, Commons file name, photographer, included visits] */
+var SITES=[
+ ["Prado Museum","Museo_del_Prado_(Madrid)_04.jpg","Brian Snelson",["Madrid city tour","Prado Museum"]],
+ ["Mosque-Cathedral of Córdoba","Interior_Mezquita_Cordoba_Spain.jpg","Jialiang Gao",["Mosque-Cathedral"]],
+ ["Seville Cathedral and the Giralda","Sevilla_Cathedral_-_Giralda.jpg","Ingo Mehling",["Seville city tour","Inside the Cathedral"]],
+ ["The Alhambra","Alhambra_in_the_evening.jpg","Jebulon",["Alhambra guided tour"]],
+ ["City of Arts and Sciences","L'Hemisfèric_(Valencia)_01.jpg","Blanca García Gil",["Valencia city tour"]],
+ ["La Sagrada Família","Exterior_of_the_Sagrada_Família_(5).jpg","Joseolgon",["Panoramic tour","Casa Batlló","Sagrada Família (outside)","Montjuïc Hill"]]];
+function siteImg(ci,w){return"https://commons.wikimedia.org/wiki/Special:FilePath/"+encodeURIComponent(SITES[ci][1])+"?width="+(w||900);}
+function siteCredit(ci){return'<a href="https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(SITES[ci][1])+'" target="_blank" rel="noopener">Photo: '+esc(SITES[ci][2])+", Wikimedia Commons</a>";}
+function cityReached(ci){return TODAY>=DAYS[STOPS[ci][1][0]-1].date&&!(ci===2&&TODAY==="2026-11-25"&&new Date(Date.now()+36e5).getUTCHours()<17);}
 var TRC=[
   ["Madrid","The capital, high on Spain's central plateau. A royal palace, the Prado's Velázquez and Goya, and tapas bars that are only getting started at ten at night."],
   ["Córdoba","A thousand years ago this was one of the great cities of Europe. Its Mezquita is a forest of red-and-white arches with a cathedral built right inside it."],
@@ -3086,6 +3103,8 @@ function trHtml(){
     updates().forEach(function(u){var ds=trSpainDate(updAt(u.d));if(ds>=d0&&ds<=d1&&!(ci===2&&ds==="2026-11-25")&&!(ci===1&&false))ups.push(u);});
     h+='<div class="tr-city is-'+st+'" data-ci="'+ci+'"><div class="tr-scene"><canvas class="tr-cv" data-scene="'+ci+'"></canvas><div class="tr-stop">Stop '+(ci+1)+" of 6</div>"+(stamped?'<div class="tr-stamp">Stamped ✓</div>':"")+'</div><div class="tr-body">'+
       '<div class="tr-st rv">'+(st==="past"?"✓ Visited":st==="now"?"<i></i>They're here now":until===1?"Tomorrow":"In "+until+" days")+" · "+(d0===d1?trDate(d0):trDate(d0)+" – "+trDate(d1))+" · typical "+WX[ci][1]+"° / "+WX[ci][2]+'°F</div><h2 class="rv">'+esc(city)+'</h2><p class="tr-blurb rv">'+esc(tc[1])+"</p>"+
+      '<figure class="tr-site rv"><img loading="lazy" alt="'+esc(SITES[ci][0])+'" src="'+siteImg(ci,900)+'" onerror="this.parentNode.style.display=\'none\'"><figcaption><b>'+esc(SITES[ci][0])+"</b>"+siteCredit(ci)+"</figcaption></figure>"+
+      (st!=="next"?'<div class="tr-k2 rv">With the tour</div><div class="tr-chips rv">'+SITES[ci][3].map(function(x){return"<span>✓ "+esc(x)+"</span>";}).join("")+"</div>":"")+
       '<div class="tr-k2 rv">'+(st==="past"?"The plan was":"The plan")+'</div><ul class="tr-plan rv">'+plan.map(function(x){return"<li>"+esc(x)+"</li>";}).join("")+"</ul>"+
       (did.length?'<div class="tr-k2 rv">Ticked off</div><div class="tr-chips rv">'+did.map(function(x){return"<span>✓ "+esc(x)+"</span>";}).join("")+"</div>":"")+
       (ph.length?'<div class="tr-k2 rv">Photos from '+esc(city)+'</div><div class="tr-ph rv">'+ph.join("")+"</div>":st!=="next"?'<div class="tr-none rv">No photos shared from '+esc(city)+" yet.</div>":"")+
