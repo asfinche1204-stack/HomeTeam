@@ -344,7 +344,30 @@ async function tripPublic(req, res, m, sub, sc, authed) {
   return false;
 }
 // For the signed-in couple: add and delete photos. Returns true when it answered.
+/* The tour album: photos any party chose to share with everyone on the tour. Anyone signed in to a space on this tour (or to ours) can see
+   them; family pages cannot. A photo is in the album only while its own meta says tour:true, so unticking or deleting it removes it at once. */
+function tourList(me) {
+  const out = [];
+  [''].concat(Object.keys(DB.spaces)).forEach(sid => {
+    const sc = scope(sid), nm = sc.names() || {}, pp = sc.people ? sc.people() : null, group = pp ? groupLabel(pp) : [nm.a, nm.b].filter(Boolean).join(' & ');
+    sc.keys().forEach(k => {
+      if (!k.startsWith('sp.ph.')) return; const mt = sc.get(k); if (!mt || mt.tour !== true) return;
+      const pm = /^p(\d)$/.exec(mt.by || ''), who = pm && pp && pp[+pm[1]] ? pp[+pm[1]] : (nm[mt.by] || '');
+      out.push({ src: sid || 'home', id: k.slice(6), day: mt.day, city: mt.city, cap: mt.cap || '', w: mt.w, h: mt.h, at: mt.at || 0, who, group, mine: sid === me });
+    });
+  });
+  return out.sort((a, b) => b.at - a.at).slice(0, 1500);
+}
 async function tripAuthed(req, res, m, sub, sc) {
+  if (sub === '/tour' && m === 'GET') { send(res, 200, { photos: tourList(sc.sid) }, { 'cache-control': 'no-store' }); return true; }
+  const tp = /^\/tour\/(home|[a-z0-9]{8})\/([a-z0-9]+)\/(t|f)$/.exec(sub);
+  if (tp && (m === 'GET' || m === 'HEAD')) {
+    const src = tp[1] === 'home' ? '' : tp[1]; if (src && !DB.spaces[src]) { send(res, 404, { error: 'not found' }); return true; }
+    const o = scope(src), meta = o.get('sp.ph.' + tp[2]);
+    if (!PHOTO_ID.test(o.pk(tp[2])) || !meta || meta.tour !== true) { send(res, 404, { error: 'not found' }); return true; }
+    const buf = await photoGet(o.pk(tp[2]), tp[3]); if (!buf) { send(res, 404, { error: 'not found' }); return true; }
+    res.writeHead(200, { 'content-type': 'image/jpeg', 'content-length': buf.length, 'cache-control': 'private, max-age=3600' }); res.end(m === 'HEAD' ? undefined : buf); return true;
+  }
   if (sub === '/photo' && m === 'POST') {
     let body; try { body = await readJson(req, 4 * 1024 * 1024); } catch (e) { send(res, 413, { error: 'photo too large' }); return true; }
     const id = String(body.id || ''), mt = body.meta || {};
@@ -353,7 +376,7 @@ async function tripAuthed(req, res, m, sub, sc) {
     const thumb = Buffer.from(String(body.thumb || ''), 'base64'), full = Buffer.from(String(body.full || ''), 'base64');
     if (!isJpeg(thumb) || !isJpeg(full)) { send(res, 400, { error: 'not a jpeg' }); return true; }
     const day = Number(mt.day);
-    const meta = { day: day >= 1 && day <= 11 ? Math.round(day) : 1, cap: String(mt.cap || '').slice(0, 140), pub: mt.pub === true, by: ['a', 'b'].includes(mt.by) ? mt.by : 'a', w: Number(mt.w) || 0, h: Number(mt.h) || 0, at: Date.now() };
+    const meta = { day: day >= 1 && day <= 11 ? Math.round(day) : 1, cap: String(mt.cap || '').slice(0, 140), pub: mt.pub === true, tour: mt.tour === true, by: /^([ab]|p[0-3])$/.test(mt.by) ? mt.by : 'a', w: Number(mt.w) || 0, h: Number(mt.h) || 0, at: Date.now() };
     if (PLACES.includes(mt.city)) meta.city = mt.city;
     await photoPut(sc.pk(id), thumb, full); await sc.put('sp.ph.' + id, meta);
     send(res, 200, { ok: true, meta }); return true;
