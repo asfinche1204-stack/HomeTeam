@@ -2204,7 +2204,8 @@ var ART=[{"n":"Puerta de Alcalá","c":"Madrid","p":["#5aa9e6","#9fd0f5","#ffffff
   s.push([9,circ(160,310,13)]);s.push([5,circ(160,310,5)]);
   ART.push({n:"El abanico",c:"Abanico",vb:"-80 -81 480 540",p:["#f3d9b8","#f0c7a0","#e7b48a","#c8102e","#8f0f24","#f6c21c","#ffffff","#8a5a35","#6b4226","#2b2b2b"],s:s});
   /* 3. Paella */
-  s=[];for(y=0;y<4;y++)for(x=0;x<4;x++)s.push([(x+y)%2?1:0,"M"+x*80+" "+y*90+"h80v90h-80z"]);
+  /* the four middle squares of the cloth are wholly under the pan: the third value marks an area nobody can reach, which counts as painted */
+  s=[];for(y=0;y<4;y++)for(x=0;x<4;x++)s.push([(x+y)%2?1:0,"M"+x*80+" "+y*90+"h80v90h-80z",(x===1||x===2)&&(y===1||y===2)?1:0]);
   s.push([2,"M2 168h60v34h-60z"]);s.push([2,"M258 168h60v34h-60z"]);
   s.push([3,circ(160,185,132)]);s.push([4,circ(160,185,116)]);
   [[160,95],[160,275],[72,185],[248,185]].forEach(function(q,j){s.push([5,circ(q[0],q[1],19)]);s.push([10,circ(q[0],q[1],9)]);});
@@ -2215,7 +2216,7 @@ var ART=[{"n":"Puerta de Alcalá","c":"Madrid","p":["#5aa9e6","#9fd0f5","#ffffff
 })();
 var PB=null,pbT=null;
 function cbDoc(i,p){return gdoc("sp.cv."+i+"."+p);}
-function cbFill(i,p){var d=cbDoc(i,p),f=[];for(var k=0;k<ART[i].s.length;k++)f.push(!!(d&&d.f&&d.f.charAt(k)==="1"));return f;}
+function cbFill(i,p){var d=cbDoc(i,p),f=[];for(var k=0;k<ART[i].s.length;k++)f.push(!!(ART[i].s[k][2]||d&&d.f&&d.f.charAt(k)==="1"));return f;}
 function cbSvg(i,f,paint,sel){
   var c=ART[i],s="";
   c.s.forEach(function(sh,k){
