@@ -3217,8 +3217,13 @@ function trScene(cv,i,prog,t){
   sjSky(c,T2,LW,-yo,180,prog*400+i*90,t);sjHills(c,T2,LW,104,180,prog*300+i*90);sjSkyline(c,T2,LW,gy,prog*230);sjFacades(c,T2,LW,gy+2,prog*300+i*200,t);
   c.save();c.translate(LW*.66-prog*26,gy);c.scale(1.45,1.45);sjLandmark(c,T2.bg,34,0,t);c.restore();
   c.fillStyle=T2.gr;c.fillRect(0,gy,LW,30+LH);c.fillStyle=T2.top;c.fillRect(0,gy,LW,5);c.fillStyle="rgba(255,255,255,.2)";c.fillRect(0,gy,LW,1);
-  var hx=-20+prog*(LW+40);c.save();c.translate(hx,gy-14.4*1.7);c.scale(1.7,1.7);sjHero(c,0,0,{on:true,vx:4,vy:0,face:1,run:prog*40,fan:false},t);c.restore();
-  for(var q=0;q<4;q++){var cx=LW*(.2+q*.2);if(cx>hx+10)sjChurro(c,cx,gy-26-Math.sin(t*3+q)*2);}
+  /* Azu eats each churro as he reaches it: it is pulled into his mouth and he takes two bites. It follows the scroll, so it plays backwards too. */
+  var hx=-20+prog*(LW+40),chomp=0,eat=[],mx=hx+12.6,my=gy-13.8;
+  for(var q=0;q<4;q++){var cx=LW*(.2+q*.2),cy=gy-26-Math.sin(t*3+q)*2,d=hx+10-cx;
+    if(d<0)sjChurro(c,cx,cy);
+    else if(d<18){chomp=Math.max(chomp,.36*(1-d/18));if(d<7){var kk=1-d/7;eat.push([mx+(cx-mx)*kk,my+(cy-my)*kk,.3+.7*kk]);}}}
+  c.save();c.translate(hx,gy-14.4*1.7);c.scale(1.7,1.7);sjHero(c,0,0,{on:true,vx:4,vy:0,face:1,run:prog*40,fan:false,chomp:chomp},t);c.restore();
+  eat.forEach(function(e){sjChurro(c,e[0],e[1],e[2]);});
 }
 function trOpen(){
   var el=$("tour");if(!el||TR)return;
