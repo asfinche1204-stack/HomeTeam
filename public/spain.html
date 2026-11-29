@@ -2193,7 +2193,8 @@ var ART=[{"n":"Puerta de Alcalá","c":"Madrid","p":["#5aa9e6","#9fd0f5","#ffffff
     s.push([5,circ(cx,cy,24)]);s.push([alt?4:3,circ(cx,cy,10)]);}
   ART.push({n:"Azulejos de Triana",c:"Azulejos",p:["#f7f0e3","#1f5fae","#bfe0f2","#c8704a","#4f9e52","#f6c21c"],s:s});
   /* 2. Abanico: a flamenco fan */
-  s=[[0,"M0 0h320v130h-320z"],[1,"M0 130h320v120h-320z"],[2,"M0 250h320v110h-320z"]];
+  /* the fan opens wider than the usual frame, so this one gets a wider frame (vb) and a background to match */
+  s=[[0,"M-80 -81h480v211h-480z"],[1,"M-80 130h480v120h-480z"],[2,"M-80 250h480v209h-480z"]];
   var N=14,a0=196,st=(344-196)/N;
   for(i=0;i<N;i++){var A=a0+i*st,B2=A+st;
     s.push([i%2?4:3,sector(160,310,96,214,A,B2)]);
@@ -2201,7 +2202,7 @@ var ART=[{"n":"Puerta de Alcalá","c":"Madrid","p":["#5aa9e6","#9fd0f5","#ffffff
     s.push([i%2?7:8,sector(160,310,24,96,A+st*.14,B2-st*.14)]);
     var m=(A+B2)/2*Math.PI/180;s.push([i%2?6:5,circ(160+Math.cos(m)*160,310+Math.sin(m)*160,9)]);}
   s.push([9,circ(160,310,13)]);s.push([5,circ(160,310,5)]);
-  ART.push({n:"El abanico",c:"Abanico",p:["#f3d9b8","#f0c7a0","#e7b48a","#c8102e","#8f0f24","#f6c21c","#ffffff","#8a5a35","#6b4226","#2b2b2b"],s:s});
+  ART.push({n:"El abanico",c:"Abanico",vb:"-80 -81 480 540",p:["#f3d9b8","#f0c7a0","#e7b48a","#c8102e","#8f0f24","#f6c21c","#ffffff","#8a5a35","#6b4226","#2b2b2b"],s:s});
   /* 3. Paella */
   s=[];for(y=0;y<4;y++)for(x=0;x<4;x++)s.push([(x+y)%2?1:0,"M"+x*80+" "+y*90+"h80v90h-80z"]);
   s.push([2,"M2 168h60v34h-60z"]);s.push([2,"M258 168h60v34h-60z"]);
@@ -2222,7 +2223,7 @@ function cbSvg(i,f,paint,sel){
     else if(paint)s+='<path d="'+sh[1]+'" data-k="'+k+'" fill="'+(sh[0]===sel?"#ffe08a":"#f6f2e8")+'" stroke="'+(sh[0]===sel?"#b8860b":"#7a879a")+'" stroke-width="'+(sh[0]===sel?1.6:.9)+'"/>';
     else s+='<path d="'+sh[1]+'" fill="#f6f2e8" stroke="#8d99ab" stroke-width="1.6"/>';
   });
-  return'<svg viewBox="0 0 320 360"'+(paint?' id="cbsvg"':"")+">"+s+(paint?'<g id="cblab"></g>':"")+"</svg>";
+  return'<svg viewBox="'+(c.vb||"0 0 320 360")+'"'+(paint?' id="cbsvg"':"")+">"+s+(paint?'<g id="cblab"></g>':"")+"</svg>";
 }
 function drawPaint(){
   var el=$(VIS?"vpaint":"paint");if(!el)return;var me=GP()||"a";
