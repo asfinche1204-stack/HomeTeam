@@ -1321,6 +1321,8 @@ if(TEN){
     11:{title:"The tour ends",stay:"Onward",set:["Breakfast","Check out, and on to the airport or wherever you go next"]}
   };
   DAYS.forEach(function(d){d.booked=[];var f=TENFIX[d.n];if(f)Object.keys(f).forEach(function(k){d[k]=f[k];});});
+  /* ideas are shared tour-wide, but "Booked: La Pepica at 2:00 PM" is our table, not theirs: drop any sentence about a booking of ours from every idea */
+  DAYS.forEach(function(d){d.open.forEach(function(o){o[1]=o[1].replace(/Booked[^.]*\.\s*/g,"").replace(/ after the flamenco/,"");});});
 }
 var ME=lsGet("home-team-me");if(ME!=="a"&&ME!=="b")ME=null;if(VIS)ME=null;
 var NAMES=TEN?{a:"Partner 1",b:"Partner 2"}:{a:"Alan",b:"Nat"},T={},Q={},UI={who:ME||"a",day:null,shut:{}},NET="load",TAB="trip",LBL={};
