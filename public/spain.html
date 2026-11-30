@@ -700,7 +700,7 @@ html{overscroll-behavior-y:contain}
         <div class="dmeta" style="margin-top:8px">Visitors see the route, today's tour stops, weather, flights, stamps, places you tick off, the game score and these updates. The page doesn't show them your bookings, notes, postcards, packing or hotel names.</div>
       </div>
     </div>
-    <div class="card">
+    <div class="card" id="phcard">
       <h2>Photos</h2>
       <p class="lead oonly">Pictures from each city. They go into the recap, and visitors see the ones you share. Tap + under any place to add to it, including places we've already left.</p>
       <div id="phlist"></div>
@@ -791,6 +791,7 @@ html{overscroll-behavior-y:contain}
     <div id="day"></div>
   </section>
 
+  <section id="s-photos"></section>
   <section id="s-pack">
     <div class="card">
       <h2>Packing list</h2>
@@ -967,6 +968,7 @@ html{overscroll-behavior-y:contain}
 <nav class="tabs" id="tabs">
   <button data-t="trip"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>Trip</button>
   <button data-t="days"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Days</button>
+  <button data-t="photos"><svg viewBox="0 0 24 24"><path d="M4 8.5A2.5 2.5 0 016.5 6h1.6l1.2-1.8h5.4L15.9 6h1.6A2.5 2.5 0 0120 8.5v8A2.5 2.5 0 0117.5 19h-11A2.5 2.5 0 014 16.5z"/><circle cx="12" cy="12.5" r="3.4"/></svg>Photos</button>
   <button data-t="pack"><svg viewBox="0 0 24 24"><rect x="5" y="7" width="14" height="13" rx="2.5"/><path d="M9 7V5a1.5 1.5 0 011.5-1.5h3A1.5 1.5 0 0115 5v2M9.5 11v5M14.5 11v5"/></svg>Pack</button>
   <button data-t="us" style="position:relative"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 017-2.5A4 4 0 0119 10c0 5.6-7 10-7 10z"/></svg>Us<i id="usdot"></i></button>
   <button data-t="prep"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M3.5 6l1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17"/></svg>Prep</button>
@@ -3672,7 +3674,9 @@ document.addEventListener("click",function(e){
   if(e.target.id==="updcopy"){var u=$("updlink").value;try{navigator.clipboard.writeText(u).then(function(){toast("Link copied");},function(){$("updlink").select();toast("Press and hold the link to copy");});}catch(x){$("updlink").select();toast("Press and hold the link to copy");}}
 });
 /* ---------- tabs ---------- */
-var TABS=["trip","days","pack","us","prep"];
+var TABS=["trip","days","photos","pack","us","prep"];
+/* signed in, the photo cards live on their own tab; the family page keeps them in place on its single page */
+if(!VIS){["phcard","tacard"].forEach(function(id){var el=$(id);if(el)$("s-photos").appendChild(el);});}
 /* ---------- offline maps ----------
    Google Maps itself can't run inside this page, so each phone saves the six cities in the Google Maps app
    (that works with no data), and this card keeps a one-tap link to every place we're going.
@@ -3844,6 +3848,7 @@ function drawAll(){
   $("mebtn").innerHTML=ME?av(BY())+esc(NAMES[BY()]):"Who's this?";
   if(TAB==="trip"){drawUpdates();drawPhotos();if(VIS){drawVis();drawVDays();drawNow();drawBingo();drawLevels();drawSalta();drawPaint();}drawToday();drawFlights();drawAllBooked();drawPicks();drawMaps();drawRchart();drawInvite();drawTourAlbum();}
   else if(TAB==="days"){drawChips();drawBooked();drawIdeas();syncNote();drawRate();drawDayPhotos();}
+  else if(TAB==="photos"){drawPhotos();if(typeof drawTourAlbum==="function")drawTourAlbum();}
   else if(TAB==="pack")drawPack();
   else if(TAB==="us"){drawUs();drawBingo();drawGames();drawLevels();drawSalta();drawPaint();}
   else{drawPrep();drawRem();drawSpaces();}
