@@ -403,6 +403,9 @@ function spaceCookieOk(req, sid) {
   return Number(exp) > Date.now();
 }
 const tryHits = new Map();
+// the album cookie is tied to the tour code, so changing the code signs every album viewer out
+function albumCookie() { const c = groupCode(); return c ? sign('album:' + c).slice(0, 32) : ''; }
+function albumOk(req) { const good = albumCookie(), v = /(?:^|;\s*)hta=([^;]+)/.exec(req.headers.cookie || ''); return !!good && !!v && v[1] === good; }
 function tryOk(req, what, max) {
   const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim(), k = what + '|' + ip, now = Date.now();
   const a = (tryHits.get(k) || []).filter(t => now - t < 3600e3); if (a.length >= max) return false;
@@ -466,7 +469,7 @@ async function handle(req, res) {
     // only the sign-up page, the spaces, the owners' own trip (behind the Home Team passphrase, like anywhere else) and the files they need;
     // the rest of Home Team (the planner, calendar, places) is not reachable here
     if (p === '/' || p === '/index.html') { res.writeHead(302, { location: '/join' }); return res.end(); }
-    const okPage = p === '/join' || p === '/demo' || p === '/healthz' || p === '/api/find' || OWN_TRIP_RE.test(p) || /^\/t\/[a-z0-9]{8}(\/follow)?\/?$/.test(p) || p === '/api/join' || p.startsWith('/api/t/') || p.startsWith('/api/admin/spaces') || (/^\/[A-Za-z0-9._-]+\.(png|jpg|svg|ico|webmanifest|woff2?)$/.test(p) || p === '/qr.js');
+    const okPage = p === '/join' || p === '/demo' || p === '/album' || p.startsWith('/api/album') || p === '/healthz' || p === '/api/find' || OWN_TRIP_RE.test(p) || /^\/t\/[a-z0-9]{8}(\/follow)?\/?$/.test(p) || p === '/api/join' || p.startsWith('/api/t/') || p.startsWith('/api/admin/spaces') || (/^\/[A-Za-z0-9._-]+\.(png|jpg|svg|ico|webmanifest|woff2?)$/.test(p) || p === '/qr.js');
     if (!okPage) return send(res, 404, { error: 'not found' });
   } else if (TRIP_REMOTE && (p === '/join' || /^\/t\//.test(p))) { res.writeHead(302, { location: TRIP_SITE_URL + p }); return res.end(); }
   else if (TRIP_REMOTE && (p === '/api/join' || p === '/api/find' || p.startsWith('/api/t/'))) return send(res, 404, { error: 'not found' });
@@ -479,6 +482,28 @@ async function handle(req, res) {
   }
   if (p.startsWith('/api/') && !p.startsWith('/api/t/') && await tripPublic(req, res, m, p.slice(4), scope(''), cookieOk(req))) return;
   // ----- the other couples: sign up with the group code, then their own space under /api/t/<sid>/ -----
+  // ----- the tour album by code: anyone holding the tour code can look at the photos people chose to share with the whole tour. Look only: no names to type, nothing to add. -----
+  if (p === '/api/album/login' && m === 'POST') {
+    const b = await readJson(req, 1024).catch(() => ({}));
+    if (!tryOk(req, 'album', 20)) return send(res, 429, { error: 'Too many tries. Wait an hour and try again.' });
+    const code = groupCode(), got = String(b.code || '').trim().toLowerCase();
+    if (!code || got !== code) { await new Promise(r => setTimeout(r, 600)); return send(res, 401, { error: 'That tour code is not right.' }); }
+    const secure = (req.headers['x-forwarded-proto'] || '').includes('https') ? '; Secure' : '';
+    return send(res, 200, { ok: true }, { 'set-cookie': 'hta=' + albumCookie() + '; Path=/; Max-Age=' + 30 * 86400 + '; HttpOnly; SameSite=Lax' + secure });
+  }
+  if (p === '/api/album' && m === 'GET') {
+    if (!albumOk(req)) return send(res, 401, { error: 'locked' });
+    return send(res, 200, { photos: tourList(null).map(x => ({ src: x.src, id: x.id, city: x.city, day: x.day, cap: x.cap, w: x.w, h: x.h, at: x.at, who: x.who, group: x.group })) }, { 'cache-control': 'no-store' });
+  }
+  const am = /^\/api\/album\/(home|[a-z0-9]{8})\/([a-z0-9]+)\/(t|f)$/.exec(p);
+  if (am && (m === 'GET' || m === 'HEAD')) {
+    if (!albumOk(req)) return send(res, 401, { error: 'locked' });
+    const src = am[1] === 'home' ? '' : am[1]; if (src && !DB.spaces[src]) return send(res, 404, { error: 'not found' });
+    const o = scope(src), meta = o.get('sp.ph.' + am[2]);
+    if (!PHOTO_ID.test(o.pk(am[2])) || !meta || meta.tour !== true) return send(res, 404, { error: 'not found' });
+    const buf = await photoGet(o.pk(am[2]), am[3]); if (!buf) return send(res, 404, { error: 'not found' });
+    res.writeHead(200, { 'content-type': 'image/jpeg', 'content-length': buf.length, 'cache-control': 'private, max-age=3600' }); return res.end(m === 'HEAD' ? undefined : buf);
+  }
   if (p === '/api/join' && m === 'POST') {
     let b; try { b = await readJson(req, 2048); } catch (e) { return send(res, 400, { error: e.message }); }
     if (!tryOk(req, 'join', 10)) return send(res, 429, { error: 'Too many tries. Wait an hour and try again.' });
