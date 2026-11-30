@@ -444,6 +444,20 @@ async function spaceDelete(sid) {
 
 // the owners' own trip page and the routes it calls, so their trip opens on the trip domain too
 const OWN_TRIP_RE = /^\/(spain|follow)\/?$|^\/api\/(login|logout|state|events|trip-public|tour(\/.*)?|photo(\/.*)?|visit\/(like|comment)|doc\/trip\/.+|doc\/settings\/trip|push\/(subscribe|unsubscribe|test)|spaces(\/.*)?)$/;
+// ----- the sample trip: a made-up couple's family page, for people who want to look before signing up. Read-only, nothing is stored. -----
+const DEMO_SID = 'demodemo';
+function demoFeed() {
+  const at = (d, h) => Date.UTC(2026, 10, d, h - 1), t = {};
+  for (let ci = 0; ci < 6; ci++) { t['sp.st.' + ci + '.a'] = { at: at(23 + ci, 18) }; t['sp.st.' + ci + '.b'] = { at: at(23 + ci, 18) }; }
+  for (let day = 2; day <= 10; day++) for (let i = 0; i < 3; i++) t['sp.dn.' + day + '.' + i] = { by: i % 2 ? 'b' : 'a', at: at(21 + day, 17) };
+  [0, 1, 2, 3, 5, 6, 9, 10, 12, 15].forEach((k, n) => { t['sp.fb.' + k + '.' + (n % 3 ? 'a' : 'b')] = { at: at(23 + (n % 8), 21) }; });
+  [['Landed in Madrid! First stop: churros with chocolate.', 23, 11, 'a'], ['The Mosque-Cathedral in Córdoba is even bigger than it looks in photos.', 25, 16, 'b'],
+   ['Sunset over the Alhambra from the Mirador de San Nicolás. Worth the climb.', 27, 19, 'a'], ['Paella by the beach in Valencia. We may never leave.', 29, 15, 'b'],
+   ['Barcelona! Sagrada Família tomorrow.', 30, 20, 'a']].forEach((u, i) => { t['sp.pub.demo' + i + u[3]] = { text: u[0], by: u[3], at: at(u[1], u[2]) }; });
+  const full = '1'.repeat(400);
+  t['sp.cv.0.a'] = { f: full, done: true, at: at(24, 22) }; t['sp.cv.6.b'] = { f: full, done: true, at: at(29, 22) };
+  return { names: { a: 'Ana', b: 'Luis' }, people: ['Ana', 'Luis'], trip: t, demo: true };
+}
 async function handle(req, res) {
   const url = new URL(req.url, 'http://x');
   const p = url.pathname, m = req.method;
@@ -452,7 +466,7 @@ async function handle(req, res) {
     // only the sign-up page, the spaces, the owners' own trip (behind the Home Team passphrase, like anywhere else) and the files they need;
     // the rest of Home Team (the planner, calendar, places) is not reachable here
     if (p === '/' || p === '/index.html') { res.writeHead(302, { location: '/join' }); return res.end(); }
-    const okPage = p === '/join' || p === '/healthz' || p === '/api/find' || OWN_TRIP_RE.test(p) || /^\/t\/[a-z0-9]{8}(\/follow)?\/?$/.test(p) || p === '/api/join' || p.startsWith('/api/t/') || p.startsWith('/api/admin/spaces') || (/^\/[A-Za-z0-9._-]+\.(png|jpg|svg|ico|webmanifest|woff2?)$/.test(p) || p === '/qr.js');
+    const okPage = p === '/join' || p === '/demo' || p === '/healthz' || p === '/api/find' || OWN_TRIP_RE.test(p) || /^\/t\/[a-z0-9]{8}(\/follow)?\/?$/.test(p) || p === '/api/join' || p.startsWith('/api/t/') || p.startsWith('/api/admin/spaces') || (/^\/[A-Za-z0-9._-]+\.(png|jpg|svg|ico|webmanifest|woff2?)$/.test(p) || p === '/qr.js');
     if (!okPage) return send(res, 404, { error: 'not found' });
   } else if (TRIP_REMOTE && (p === '/join' || /^\/t\//.test(p))) { res.writeHead(302, { location: TRIP_SITE_URL + p }); return res.end(); }
   else if (TRIP_REMOTE && (p === '/api/join' || p === '/api/find' || p.startsWith('/api/t/'))) return send(res, 404, { error: 'not found' });
@@ -496,6 +510,7 @@ async function handle(req, res) {
   const tm = /^\/api\/t\/([a-z0-9]{8})(\/.*)$/.exec(p);
   if (tm) {
     const sid = tm[1], sub = tm[2], sp = DB.spaces[sid];
+    if (sid === DEMO_SID && !sp) return sub === '/trip-public' && m === 'GET' ? send(res, 200, demoFeed(), { 'cache-control': 'no-store' }) : send(res, 404, { error: 'not found' });
     if (!sp) return send(res, 404, { error: 'no such trip space' });
     const sc = scope(sid), authed = spaceCookieOk(req, sid);
     if (sub === '/login' && m === 'POST') {
@@ -544,7 +559,8 @@ async function handle(req, res) {
   }
   if (p === '/follow' || p === '/follow/') return serveStatic(req, res, '/spain.html');
   const tp = /^\/t\/([a-z0-9]{8})(\/follow)?\/?$/.exec(p);
-  if (tp && (m === 'GET' || m === 'HEAD')) { if (DB.spaces[tp[1]]) return serveStatic(req, res, '/spain.html'); res.writeHead(302, { location: '/join' }); return res.end(); }
+  if (p === '/demo' || p === '/demo/') { res.writeHead(302, { location: '/t/' + DEMO_SID + '/follow#tour' }); return res.end(); }
+  if (tp && (m === 'GET' || m === 'HEAD')) { if (DB.spaces[tp[1]] || (tp[1] === DEMO_SID && tp[2])) return serveStatic(req, res, '/spain.html'); res.writeHead(302, { location: '/join' }); return res.end(); }
   if (p === '/api/logout' && m === 'POST') return send(res, 200, { ok: true }, { 'set-cookie': 'ht=; Path=/; Max-Age=0' });
   if (p.startsWith('/api/')) {
     if (!cookieOk(req)) return send(res, 401, { error: 'locked', needsKey: !!KEY });
