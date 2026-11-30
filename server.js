@@ -30,8 +30,9 @@ const KEY = (process.env.HOME_TEAM_KEY || '').trim();
 //   TRIP_GROUP_CODE    the sign-up code, when it isn't set from our Prep tab (needed on a TRIP_ONLY service)
 const TRIP_ONLY = /^(1|true|yes)$/i.test(process.env.TRIP_ONLY || '');
 const TRIP_HOSTS = (process.env.TRIP_HOSTS || '').toLowerCase().split(',').map(x => x.trim()).filter(Boolean);
-const TRIP_SITE_URL = (process.env.TRIP_SITE_URL || '').replace(/\/$/, '');
-const TRIP_REMOTE = !TRIP_ONLY && !!TRIP_SITE_URL && !TRIP_HOSTS.includes(TRIP_SITE_URL.replace(/^https?:\/\//, '').toLowerCase()); // spaces live on another service
+// forgiving about how it was typed: "HTTPS://Tripjuntos.app/", "tripjuntos.app" and "https://tripjuntos.app" are all the same address
+const TRIP_SITE_URL = (() => { let v = (process.env.TRIP_SITE_URL || '').trim(); if (!v) return ''; if (!/^https?:\/\//i.test(v)) v = 'https://' + v; try { const u = new URL(v); return u.protocol + '//' + u.host + u.pathname.replace(/\/+$/, ''); } catch (e) { return ''; } })();
+const TRIP_REMOTE = !TRIP_ONLY && !!TRIP_SITE_URL && !TRIP_HOSTS.includes(TRIP_SITE_URL.replace(/^https?:\/\//, '').replace(/[:/].*$/, '')); // spaces live on another service
 const SECRET = KEY ? crypto.createHash('sha256').update('home-team-cookie:' + KEY).digest()
   : process.env.DATABASE_URL ? crypto.createHash('sha256').update('trip-cookie:' + process.env.DATABASE_URL).digest() : crypto.randomBytes(32);
 const DATA_FILE = process.env.HOME_TEAM_DATA_FILE || path.join(__dirname, 'data', 'home-team.json');
