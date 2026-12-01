@@ -47,6 +47,8 @@ input{width:100%;font:inherit;font-size:1.15rem;color:#fff;background:rgba(4,10,
 #lb .top{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;gap:10px}
 #lb .top button,#lb .nav button{font:inherit;font-size:1rem;color:#fff;background:rgba(255,255,255,.12);border:1px solid var(--line);border-radius:99px;padding:9px 16px}
 #lb .img{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:0 6px}
+.grid .vd{position:absolute;left:5px;bottom:5px;font-style:normal;font-size:.68rem;font-weight:600;padding:2px 7px;border-radius:99px;background:rgba(0,0,0,.62);color:#fff}
+#lb video{max-width:100%;max-height:100%;border-radius:8px;background:#000}
 #lb img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px}
 #lb .cap{padding:10px 16px 4px;text-align:center;font-size:.95rem}#lb .cap small{display:block;color:var(--mute);font-size:.82rem}
 #lb .nav{display:flex;justify-content:space-between;padding:8px 14px calc(14px + env(safe-area-inset-bottom))}
@@ -80,7 +82,7 @@ input{width:100%;font:inherit;font-size:1.15rem;color:#fff;background:rgba(4,10,
 
 <div id="lb" role="dialog" aria-modal="true">
   <div class="top"><span id="lbn"></span><button id="lbx" data-i="b_close">Close</button></div>
-  <div class="img"><img id="lbi" alt=""></div>
+  <div class="img"><img id="lbi" alt=""><video id="lbv" controls playsinline preload="metadata" style="display:none"></video></div>
   <div class="cap" id="lbc"></div>
   <div class="nav"><button id="lbp">←</button><button id="lbf">→</button></div>
 </div>
@@ -110,9 +112,11 @@ function draw(){
   var by={};P.forEach(function(x,i){x.i=i;(by[x.city||"On the way"]=by[x.city||"On the way"]||[]).push(x);});
   var cities=Object.keys(by).sort(function(a,b){var ia=ORDER.indexOf(a),ib=ORDER.indexOf(b);return(ia<0?99:ia)-(ib<0?99:ib);});
   $("list").innerHTML=cities.map(function(c){var l=by[c];
-    return'<div class="city">'+esc(c)+" <small>"+l.length+" "+(l.length===1?L.n1:L.n2)+'</small></div><div class="grid">'+l.map(function(x){return'<button data-i2="'+x.i+'" aria-label="'+esc(x.cap||c)+'"><img loading="lazy" alt="" src="'+src(x,"t")+'"></button>';}).join("")+"</div>";}).join("");
+    return'<div class="city">'+esc(c)+" <small>"+l.length+" "+(l.length===1?L.n1:L.n2)+'</small></div><div class="grid">'+l.map(function(x){return'<button data-i2="'+x.i+'" aria-label="'+esc(x.cap||c)+'"><img loading="lazy" alt="" src="'+src(x,"t")+'">'+(x.vid?'<i class="vd">▶ '+vt(x.vid.dur)+"</i>":"")+"</button>";}).join("")+"</div>";}).join("");
 }
-function show(i){at=(i+P.length)%P.length;var x=P[at];$("lbi").src=src(x,"f");$("lbn").textContent=(at+1)+" / "+P.length;
+function vt(s){s=Math.round(s||0);return Math.floor(s/60)+":"+("0"+s%60).slice(-2);}
+function show(i){at=(i+P.length)%P.length;var x=P[at],v=$("lbv");v.pause();
+  if(x.vid){$("lbi").style.display="none";v.style.display="";v.poster=src(x,"f");v.src=src(x,"v");}else{v.removeAttribute("src");v.load();v.style.display="none";$("lbi").style.display="";$("lbi").src=src(x,"f");}$("lbn").textContent=(at+1)+" / "+P.length;
   $("lbc").innerHTML=esc(x.cap||"")+"<small>"+esc(x.city||"")+(x.group?" · "+L.by+" "+esc(x.group):"")+"</small>";$("lb").classList.add("on");}
 function load(){
   return fetch("/api/album",{cache:"no-store",credentials:"same-origin"}).then(function(r){
@@ -132,7 +136,7 @@ function go(){
 $("go").onclick=go;$("code").addEventListener("keydown",function(e){if(e.key==="Enter")go();});
 $("again").onclick=load;
 $("list").addEventListener("click",function(e){var b=e.target.closest("[data-i2]");if(b)show(+b.getAttribute("data-i2"));});
-$("lbx").onclick=function(){$("lb").classList.remove("on");$("lbi").src="";};
+$("lbx").onclick=function(){$("lb").classList.remove("on");$("lbi").src="";var v=$("lbv");v.pause();v.removeAttribute("src");v.load();};
 $("lbp").onclick=function(){show(at-1);};$("lbf").onclick=function(){show(at+1);};
 document.addEventListener("keydown",function(e){if(!$("lb").classList.contains("on"))return;if(e.key==="Escape")$("lbx").onclick();if(e.key==="ArrowLeft")show(at-1);if(e.key==="ArrowRight")show(at+1);});
 var q=/[?&]c=([^&]+)/.exec(location.search);if(q)$("code").value=decodeURIComponent(q[1]);

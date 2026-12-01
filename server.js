@@ -105,9 +105,58 @@ async function photoGet(id, size) {
   return buf;
 }
 async function photoDel(id) {
-  photoCache.delete(id + 't'); photoCache.delete(id + 'f');
+  photoCache.delete(id + 't'); photoCache.delete(id + 'f'); await vidDel(id).catch(() => {});
   if (pool) await pool.query('DELETE FROM ht_photos WHERE id = $1', [id]);
   else ['t', 'f'].forEach(s => { try { fs.unlinkSync(path.join(PHOTO_DIR, id + '-' + s + '.jpg')); } catch (e) {} });
+}
+/* ---------- videos: a clip rides on a photo record, whose picture is the clip's first frame. The bytes are kept apart, in 1 MB pieces, so phones can ask for any part. ---------- */
+const VID_CH = 1 << 20, VID_MAX_MB = Math.max(1, Number(process.env.TRIP_VIDEO_MAX_MB) || 60), VID_PER_SPACE = Math.max(0, process.env.TRIP_VIDEO_PER_SPACE === undefined ? 12 : Number(process.env.TRIP_VIDEO_PER_SPACE) || 0);
+const VID_MIME = ['video/mp4', 'video/quicktime', 'video/webm'];
+async function vidInit() { if (pool) await pool.query('CREATE TABLE IF NOT EXISTS ht_videos (id text NOT NULL, n int NOT NULL, data bytea NOT NULL, created_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY (id, n))'); }
+async function vidPut(id, n, buf) {
+  if (pool) await pool.query('INSERT INTO ht_videos (id, n, data) VALUES ($1, $2, $3) ON CONFLICT (id, n) DO UPDATE SET data = EXCLUDED.data', [id, n, buf]);
+  else { fs.mkdirSync(PHOTO_DIR, { recursive: true }); fs.writeFileSync(path.join(PHOTO_DIR, id + '-v' + n + '.bin'), buf); }
+}
+async function vidGet(id, n) {
+  if (pool) { const r = await pool.query('SELECT data FROM ht_videos WHERE id = $1 AND n = $2', [id, n]); return r.rows[0] ? r.rows[0].data : null; }
+  try { return fs.readFileSync(path.join(PHOTO_DIR, id + '-v' + n + '.bin')); } catch (e) { return null; }
+}
+async function vidCount(id) {
+  if (pool) { const r = await pool.query('SELECT count(*)::int AS c FROM ht_videos WHERE id = $1', [id]); return r.rows[0].c; }
+  try { return fs.readdirSync(PHOTO_DIR).filter(f => f.startsWith(id + '-v')).length; } catch (e) { return 0; }
+}
+async function vidDel(id) {
+  if (pool) await pool.query('DELETE FROM ht_videos WHERE id = $1', [id]);
+  else { try { fs.readdirSync(PHOTO_DIR).filter(f => f.startsWith(id + '-v')).forEach(f => { try { fs.unlinkSync(path.join(PHOTO_DIR, f)); } catch (e) {} }); } catch (e) {} }
+}
+function readRaw(req, limit) {
+  return new Promise((resolve, reject) => {
+    const parts = []; let len = 0;
+    req.on('data', c => { len += c.length; if (len > limit) { reject(new Error('too large')); req.destroy(); } else parts.push(c); });
+    req.on('end', () => resolve(Buffer.concat(parts))); req.on('error', reject);
+  });
+}
+// Sends a finished clip, whole or the part a phone asked for (iPhones will not play a video without this).
+async function vidServe(req, res, m, pk, v) {
+  if (!v || v.ok !== true) return send(res, 404, { error: 'not found' });
+  const size = v.size, type = v.mime === 'video/webm' ? 'video/webm' : 'video/mp4';
+  const head = { 'content-type': type, 'accept-ranges': 'bytes', 'cache-control': 'private, max-age=86400' };
+  const rg = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');
+  let a = 0, b = size - 1, part = false;
+  if (rg && (rg[1] || rg[2])) {
+    part = true;
+    if (rg[1]) { a = Number(rg[1]); b = rg[2] ? Math.min(Number(rg[2]), size - 1) : size - 1; } else { a = Math.max(0, size - Number(rg[2])); }
+    if (!(a <= b) || a >= size) { res.writeHead(416, { 'content-range': 'bytes */' + size }); return res.end(); }
+    b = Math.min(b, a + 4 * VID_CH - 1); // a few MB at a time; the player asks for the next part itself
+  }
+  head['content-length'] = b - a + 1; if (part) head['content-range'] = 'bytes ' + a + '-' + b + '/' + size;
+  res.writeHead(part ? 206 : 200, head); if (m === 'HEAD') return res.end();
+  for (let n = Math.floor(a / VID_CH); n <= Math.floor(b / VID_CH); n++) {
+    const buf = await vidGet(pk, n); if (!buf) break;
+    const from = n * VID_CH, s0 = Math.max(a, from) - from, s1 = Math.min(b, from + buf.length - 1) - from + 1;
+    if (res.destroyed || !res.write(buf.subarray(s0, s1))) { if (res.destroyed) return; await new Promise(r => res.once('drain', r)); }
+  }
+  res.end();
 }
 /* ---------- visitors' likes and comments: public, rate-limited, only on things already shared ---------- */
 const visitHits = new Map();
@@ -324,6 +373,12 @@ async function tripPublic(req, res, m, sub, sc, authed) {
     const buf = await photoGet(sc.pk(pm[1]), pm[2]); if (!buf) { send(res, 404, { error: 'not found' }); return true; }
     res.writeHead(200, { 'content-type': 'image/jpeg', 'content-length': buf.length, 'cache-control': 'private, max-age=86400' }); res.end(m === 'HEAD' ? undefined : buf); return true;
   }
+  const vm = /^\/video\/([a-z0-9]+)$/.exec(sub);
+  if (vm && (m === 'GET' || m === 'HEAD')) {
+    const meta = sc.get('sp.ph.' + vm[1]);
+    if (!PHOTO_ID.test(sc.pk(vm[1])) || !meta || !(authed || meta.pub === true)) { send(res, 404, { error: 'not found' }); return true; }
+    await vidServe(req, res, m, sc.pk(vm[1]), meta.vid); return true;
+  }
   if ((sub === '/visit/like' || sub === '/visit/comment') && m === 'POST') {
     let b; try { b = await readJson(req, 4096); } catch (e) { send(res, 400, { error: e.message }); return true; }
     const tid = visitTarget(b.tid, sc); if (!tid) { send(res, 404, { error: 'not found' }); return true; }
@@ -354,18 +409,19 @@ function tourList(me) {
     sc.keys().forEach(k => {
       if (!k.startsWith('sp.ph.')) return; const mt = sc.get(k); if (!mt || mt.tour !== true) return;
       const pm = /^p(\d)$/.exec(mt.by || ''), who = pm && pp && pp[+pm[1]] ? pp[+pm[1]] : (nm[mt.by] || '');
-      out.push({ src: sid || 'home', id: k.slice(6), day: mt.day, city: mt.city, cap: mt.cap || '', w: mt.w, h: mt.h, at: mt.at || 0, who, group, mine: sid === me });
+      out.push({ src: sid || 'home', id: k.slice(6), day: mt.day, city: mt.city, cap: mt.cap || '', w: mt.w, h: mt.h, at: mt.at || 0, who, group, mine: sid === me, vid: mt.vid && mt.vid.ok === true ? { dur: mt.vid.dur || 0 } : undefined });
     });
   });
   return out.sort((a, b) => b.at - a.at).slice(0, 1500);
 }
 async function tripAuthed(req, res, m, sub, sc) {
   if (sub === '/tour' && m === 'GET') { send(res, 200, { photos: tourList(sc.sid) }, { 'cache-control': 'no-store' }); return true; }
-  const tp = /^\/tour\/(home|[a-z0-9]{8})\/([a-z0-9]+)\/(t|f)$/.exec(sub);
+  const tp = /^\/tour\/(home|[a-z0-9]{8})\/([a-z0-9]+)\/(t|f|v)$/.exec(sub);
   if (tp && (m === 'GET' || m === 'HEAD')) {
     const src = tp[1] === 'home' ? '' : tp[1]; if (src && !DB.spaces[src]) { send(res, 404, { error: 'not found' }); return true; }
     const o = scope(src), meta = o.get('sp.ph.' + tp[2]);
     if (!PHOTO_ID.test(o.pk(tp[2])) || !meta || meta.tour !== true) { send(res, 404, { error: 'not found' }); return true; }
+    if (tp[3] === 'v') { await vidServe(req, res, m, o.pk(tp[2]), meta.vid); return true; }
     const buf = await photoGet(o.pk(tp[2]), tp[3]); if (!buf) { send(res, 404, { error: 'not found' }); return true; }
     res.writeHead(200, { 'content-type': 'image/jpeg', 'content-length': buf.length, 'cache-control': 'private, max-age=3600' }); res.end(m === 'HEAD' ? undefined : buf); return true;
   }
@@ -379,8 +435,29 @@ async function tripAuthed(req, res, m, sub, sc) {
     const day = Number(mt.day);
     const meta = { day: day >= 1 && day <= 11 ? Math.round(day) : 1, cap: String(mt.cap || '').slice(0, 140), pub: mt.pub === true, tour: mt.tour === true, by: /^([ab]|p[0-3])$/.test(mt.by) ? mt.by : 'a', w: Number(mt.w) || 0, h: Number(mt.h) || 0, at: Date.now() };
     if (PLACES.includes(mt.city)) meta.city = mt.city;
+    if (mt.vid) {
+      const size = Math.round(Number(mt.vid.size)), mime = String(mt.vid.mime || '');
+      if (!VID_MIME.includes(mime) || !(size > 0)) { send(res, 400, { error: 'not a video this site can play' }); return true; }
+      if (size > VID_MAX_MB * VID_CH) { send(res, 413, { error: 'video too large', maxMb: VID_MAX_MB }); return true; }
+      if (sc.keys().filter(k => k.startsWith('sp.ph.') && (sc.get(k) || {}).vid).length >= VID_PER_SPACE) { send(res, 400, { error: 'video limit reached', max: VID_PER_SPACE }); return true; }
+      meta.vid = { mime, size, dur: Math.max(0, Math.min(3600, Math.round(Number(mt.vid.dur) || 0))), n: Math.ceil(size / VID_CH), ok: false };
+    }
     await photoPut(sc.pk(id), thumb, full); await sc.put('sp.ph.' + id, meta);
     send(res, 200, { ok: true, meta }); return true;
+  }
+  // the clip itself, one 1 MB piece per request, then a last call to check that it is all there
+  const vu = /^\/video\/([a-z0-9]+)\/(\d{1,3}|done)$/.exec(sub);
+  if (vu && (m === 'PUT' || m === 'POST')) {
+    const meta = sc.get('sp.ph.' + vu[1]), v = meta && meta.vid;
+    if (!PHOTO_ID.test(sc.pk(vu[1])) || !v || v.ok === true) { send(res, 404, { error: 'not found' }); return true; }
+    if (vu[2] === 'done') {
+      if (await vidCount(sc.pk(vu[1])) !== v.n) { send(res, 400, { error: 'video incomplete' }); return true; }
+      const done = Object.assign({}, meta, { vid: Object.assign({}, v, { ok: true }) }); await sc.put('sp.ph.' + vu[1], done); send(res, 200, { ok: true, meta: done }); return true;
+    }
+    const n = Number(vu[2]); if (!(n < v.n)) { send(res, 400, { error: 'bad piece' }); return true; }
+    let buf; try { buf = await readRaw(req, VID_CH); } catch (e) { send(res, 413, { error: 'piece too large' }); return true; }
+    if (buf.length !== (n === v.n - 1 ? v.size - n * VID_CH : VID_CH)) { send(res, 400, { error: 'bad piece size' }); return true; }
+    await vidPut(sc.pk(vu[1]), n, buf); send(res, 200, { ok: true }); return true;
   }
   const pd = /^\/photo\/([a-z0-9]+)$/.exec(sub);
   if (pd && m === 'DELETE') {
@@ -493,14 +570,15 @@ async function handle(req, res) {
   }
   if (p === '/api/album' && m === 'GET') {
     if (!albumOk(req)) return send(res, 401, { error: 'locked' });
-    return send(res, 200, { photos: tourList(null).map(x => ({ src: x.src, id: x.id, city: x.city, day: x.day, cap: x.cap, w: x.w, h: x.h, at: x.at, who: x.who, group: x.group })) }, { 'cache-control': 'no-store' });
+    return send(res, 200, { photos: tourList(null).map(x => ({ src: x.src, id: x.id, city: x.city, day: x.day, cap: x.cap, w: x.w, h: x.h, at: x.at, who: x.who, group: x.group, vid: x.vid })) }, { 'cache-control': 'no-store' });
   }
-  const am = /^\/api\/album\/(home|[a-z0-9]{8})\/([a-z0-9]+)\/(t|f)$/.exec(p);
+  const am = /^\/api\/album\/(home|[a-z0-9]{8})\/([a-z0-9]+)\/(t|f|v)$/.exec(p);
   if (am && (m === 'GET' || m === 'HEAD')) {
     if (!albumOk(req)) return send(res, 401, { error: 'locked' });
     const src = am[1] === 'home' ? '' : am[1]; if (src && !DB.spaces[src]) return send(res, 404, { error: 'not found' });
     const o = scope(src), meta = o.get('sp.ph.' + am[2]);
     if (!PHOTO_ID.test(o.pk(am[2])) || !meta || meta.tour !== true) return send(res, 404, { error: 'not found' });
+    if (am[3] === 'v') return vidServe(req, res, m, o.pk(am[2]), meta.vid);
     const buf = await photoGet(o.pk(am[2]), am[3]); if (!buf) return send(res, 404, { error: 'not found' });
     res.writeHead(200, { 'content-type': 'image/jpeg', 'content-length': buf.length, 'cache-control': 'private, max-age=3600' }); return res.end(m === 'HEAD' ? undefined : buf);
   }
@@ -575,6 +653,7 @@ async function handle(req, res) {
         let data; try { data = await readJson(req, 65536); } catch (e) { return send(res, 400, { error: e.message }); }
         if (!data || typeof data !== 'object' || Array.isArray(data)) return send(res, 400, { error: 'body must be an object' });
         if (id.startsWith('sp.ph.') && !sc.get(id)) return send(res, 400, { error: 'no such photo' });
+        if (id.startsWith('sp.ph.')) { const was = sc.get(id).vid; if (was) data.vid = was; else delete data.vid; }
         if (!sc.get(id) && sc.keys().length >= 6000) return send(res, 400, { error: 'this space is full' });
         await sc.put(id, data); return send(res, 200, { ok: true });
       }
@@ -675,7 +754,7 @@ async function tripReminders() {
 }
 if (!TRIP_ONLY) setInterval(() => tripReminders().catch(e => console.warn('[trip reminders]', e.message)), 60e3).unref();
 
-storeInit().then(photoInit).then(() => {
+storeInit().then(photoInit).then(vidInit).then(() => {
   http.createServer((req, res) => handle(req, res).catch(e => { console.error('[http]', e); try { send(res, 500, { error: 'server error' }); } catch (x) {} })).listen(PORT, () => {
     console.log('Home Team v' + VERSION + ' (' + BUILD + ') on :' + PORT + (KEY ? ' (passphrase set)' : ' (NO HOME_TEAM_KEY: open to anyone with the URL)'));
     if (!TRIP_ONLY) calendar.probe(); else console.log('[trip] trip-only site: sign-up at /join' + (groupCode() ? '' : ' (set TRIP_GROUP_CODE)'));
