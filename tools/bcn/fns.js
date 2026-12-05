@@ -16,10 +16,14 @@ var MAPKEY="";function mapKey(){return curStop()+"|"+TODAY;}
 function drawMap(){
   function P(lon,lat){return[((lon+1.9)*66).toFixed(1),((42.75-lat)*72).toFixed(1)];}
   var coast=[[3.17,42.75],[3.17,42.43],[3.32,42.32],[3.2,41.9],[2.8,41.68],[2.2,41.35],[1.6,41.18],[1.25,41.1],[0.87,40.86],[0.9,40.7],[0.6,40.55],[0.4,40.35],[0.0,39.97],[-0.2,39.65],[-0.32,39.45],[-0.22,39.18],[-0.15,38.99],[0.12,38.84],[0.23,38.73],[-0.05,38.53],[-0.4,38.4]];
-  var land="M0 0 "+coast.map(function(p){var q=P(p[0],p[1]);return"L"+q[0]+" "+q[1];}).join(" ")+" L0 310Z";
-  var rail=[[1.3,41.2],[0.55,40.68],[-0.1,40.02]];if(CFG.first==="v")rail.reverse();
+  /* the land runs off the top, left and bottom of the picture, so the only edge that shows is the coast */
+  var top=P(coast[0][0],coast[0][1]),end=P(coast[coast.length-1][0],coast[coast.length-1][1]);
+  var land="M-30 -30 L"+top[0]+" -30 "+coast.map(function(p){var q=P(p[0],p[1]);return"L"+q[0]+" "+q[1];}).join(" ")+" L"+end[0]+" 340 L-30 340Z";
+  /* the railway: one smooth curve that stays inland, clear of the coastline between the two cities */
+  var bend=[[1.0,41.55],[-0.35,40.6]];if(CFG.first==="v")bend.reverse();
   var pts=CITIES.map(function(c){return P(c[1],c[2]);}),c=curStop();MAPKEY=mapKey();
-  var line="M"+pts[0][0]+" "+pts[0][1]+" "+rail.map(function(v){var w=P(v[0],v[1]);return"L"+w[0]+" "+w[1];}).join(" ")+" L"+pts[1][0]+" "+pts[1][1];
+  var b1=P(bend[0][0],bend[0][1]),b2=P(bend[1][0],bend[1][1]);
+  var line="M"+pts[0][0]+" "+pts[0][1]+" C"+b1[0]+" "+b1[1]+" "+b2[0]+" "+b2[1]+" "+pts[1][0]+" "+pts[1][1];
   var h='<svg viewBox="0 0 380 310" role="img" aria-label="Map of the route between Barcelona and Valencia"><path class="land" d="'+land+'"/><path class="'+(c>=1?"route":"todo")+'" d="'+line+'"/>';
   CITIES.forEach(function(ci,i){
     var q=pts[i],here=i===c;
@@ -28,7 +32,7 @@ function drawMap(){
   });
   var TRAIN='<circle r="9"/><text y="4" text-anchor="middle">🚆</text>';
   if(c<0)h+='<g class="coach"><animateMotion dur="9s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;.15;.85;1" calcMode="linear" path="'+line+'"/>'+TRAIN+"</g>";
-  else{var at=pts[Math.min(c,1)];h+='<g class="coach" transform="translate('+at[0]+","+at[1]+')">'+TRAIN+"</g>";}
+  else{var at=pts[Math.min(c,1)];var bcn=CITIES[Math.min(c,1)][0]==="Barcelona";h+='<g class="coach" transform="translate('+(+at[0]-(bcn?3:20))+","+(+at[1]-(bcn?21:5))+')">'+TRAIN+"</g>";}   /* beside the pin on the land side: clear of the pin, its label and the railway */
   $("map").innerHTML=h+"</svg>";
   if(!drawMap.on){drawMap.on=1;setInterval(function(){if(mapKey()!==MAPKEY)drawMap();},60000);}else return;
   $("map").addEventListener("click",function(e){var g=e.target.closest(".pin");if(!g)return;if(VIS){vdGo(+g.getAttribute("data-day"),true);return;}UI.day=+g.getAttribute("data-day");saveUI();go("days");});
