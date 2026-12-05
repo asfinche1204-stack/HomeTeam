@@ -125,3 +125,13 @@ Every deploy gets a build id (shown in Settings → This board → Version). Whe
 - **Laptop/desktop (1024px and up):** a sidebar with the tabs and this week's score and pot, a greeting, sections laid out in balanced columns (the week becomes a day grid), and editing opens as a centered dialog instead of a bottom sheet.
 - **Welcome page:** what you see before entering the passphrase, with an animated phone demo. Open it any time from Settings → Welcome page, the sidebar, or `/#welcome`. The link-preview image (`public/og.png`) is a snapshot of it, regenerated from `/?og`.
 - **Un toque colombiano:** Spanish greetings and check-off cheers (¡Eso!, ¡Qué chimba!, ¡Berraco!…), confetti in the colors of the Colombian flag, a tricolor thread in the logo, and one-tap Colombian date-night ideas under the idea jar.
+
+## Other trips on the trip site (Barcelona + València)
+
+The trip site can hold trips other than the Gate 1 tour. The first is a family Christmas in Barcelona and Valencia.
+
+- **Sign-up:** `tripjuntos.app/join?trip=bv`. One person fills in up to four first names and a password, then adds the other phones by QR code or link.
+- **Code:** set `TRIP_CODE_BV` on Render to give this trip its own sign-up code. If it is not set, the tour code works.
+- **Dates:** nothing is dated in advance. On first open the family sets the day they land, which city comes first and the nights in each, and the days are laid out from that (holiday closures included). They can change it later from Prep → Your space.
+- **Private:** a space on this trip is not part of the tour: it has no tour album and its photos never appear in it.
+- **The page** is `public/bcn.html`, generated from `public/spain.html` by `python3 tools/bcn/make.py`. Edit the content in `tools/bcn/data.js` and re-run it; don't edit `bcn.html` by hand.

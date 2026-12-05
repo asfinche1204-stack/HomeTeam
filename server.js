@@ -41,6 +41,11 @@ const TZ = process.env.TZ || 'America/New_York';
 const PUBLIC = path.join(__dirname, 'public');
 const COLLS = ['items', 'projects', 'grocery', 'weeks', 'settings', 'feed', 'push', 'chores', 'cards', 'bounties', 'quests', 'seasons', 'trip', 'spaces', 'tsp'];
 const PRIVATE_COLLS = ['push', 'spaces', 'tsp'];
+// Other trips on the trip site. A space made for one carries trip:<id>, opens that trip's page instead of the tour's, and takes no part in the
+// tour album. Sign-up is /join?trip=<id>, with the code in TRIP_CODE_<ID> (falls back to the tour code when that is not set).
+const TRIPS = { bv: { page: '/bcn.html', name: 'Barcelona + València' } };
+const tripCode = id => String(process.env['TRIP_CODE_' + id.toUpperCase()] || '').trim().toLowerCase() || groupCode();
+const spacePage = sp => (sp && sp.trip && TRIPS[sp.trip] ? TRIPS[sp.trip].page : '/spain.html');
 const groupCode = () => String(process.env.TRIP_GROUP_CODE || (DB.settings && DB.settings.trip && DB.settings.trip.code) || '').trim().toLowerCase(); // never sent to the Home Team app: device keys, and the other couples' trip spaces
 const ID_RE = /^[A-Za-z0-9_.:@+~-]{1,80}$/;
 const VERSION = '2.2.0';
@@ -360,7 +365,8 @@ async function tripPublic(req, res, m, sub, sc, authed) {
     const pub = {}, keep = sc.sid ? /^sp\.(pub|st|dn|gm|bk|fb|sj|sjg|sjd|cv|fl)\./ : /^sp\.(pub|st|dn|gm|bk|fb|sj|sjg|sjd|cv)\./;   // a couple's own flights feed their family's "right now" line; ours are already in the page
     sc.keys().forEach(id => {
       const d = sc.get(id); if (!d) return;
-      if (keep.test(id) || (id.startsWith('sp.ph.') && d.pub === true)) pub[id] = d;
+      if (id === 'sp.cfg.t') pub[id] = { start: d.start, first: d.first, nb: d.nb, nv: d.nv };   // the dates, so the family page lays out the same days; never where they are staying
+      else if (keep.test(id) || (id.startsWith('sp.ph.') && d.pub === true)) pub[id] = d;
       else if (id.startsWith('sp.vk.') || id.startsWith('sp.vc.')) { const q = id.split('.'); if (visitTarget(q[2] + '.' + q[3], sc)) pub[id] = id.startsWith('sp.vk.') ? { n: d.n || 0 } : { name: d.name, text: d.text, at: d.at, by: d.by }; }
     });
     send(res, 200, { names: sc.names(), people: sc.people ? sc.people() : undefined, trip: pub }, { 'cache-control': 'no-store' }); return true;
@@ -405,6 +411,7 @@ async function tripPublic(req, res, m, sub, sc, authed) {
 function tourList(me) {
   const out = [];
   [''].concat(Object.keys(DB.spaces)).forEach(sid => {
+    if (sid && DB.spaces[sid].trip) return;   // a space on another trip is not part of the tour
     const sc = scope(sid), nm = sc.names() || {}, pp = sc.people ? sc.people() : null, group = pp ? groupLabel(pp) : [nm.a, nm.b].filter(Boolean).join(' & ');
     sc.keys().forEach(k => {
       if (!k.startsWith('sp.ph.')) return; const mt = sc.get(k); if (!mt || mt.tour !== true) return;
@@ -415,6 +422,7 @@ function tourList(me) {
   return out.sort((a, b) => b.at - a.at).slice(0, 1500);
 }
 async function tripAuthed(req, res, m, sub, sc) {
+  if (sc.sid && DB.spaces[sc.sid].trip && /^\/tour(\/|$)/.test(sub)) { send(res, 200, { photos: [] }, { 'cache-control': 'no-store' }); return true; }
   if (sub === '/tour' && m === 'GET') { send(res, 200, { photos: tourList(sc.sid) }, { 'cache-control': 'no-store' }); return true; }
   const tp = /^\/tour\/(home|[a-z0-9]{8})\/([a-z0-9]+)\/(t|f|v)$/.exec(sub);
   if (tp && (m === 'GET' || m === 'HEAD')) {
@@ -492,7 +500,7 @@ function tryOk(req, what, max) {
 function groupLabel(pp) { return pp.length < 2 ? pp[0] : pp.slice(0, -1).join(', ') + ' & ' + pp[pp.length - 1]; }
 function spacePeople(sp) { return Array.isArray(sp.people) && sp.people.length ? sp.people : [sp.names.a, sp.names.b]; }
 function cleanName(v) { return String(v || '').replace(/\s+/g, ' ').trim().slice(0, 20); }
-function spacesList() { return Object.keys(DB.spaces).map(sid => { const ks = scope(sid).keys(); return { sid, names: DB.spaces[sid].names, people: spacePeople(DB.spaces[sid]), at: DB.spaces[sid].at, photos: ks.filter(k => k.startsWith('sp.ph.')).length }; }).sort((x, y) => x.at - y.at); }
+function spacesList() { return Object.keys(DB.spaces).map(sid => { const ks = scope(sid).keys(); return { sid, names: DB.spaces[sid].names, people: spacePeople(DB.spaces[sid]), trip: DB.spaces[sid].trip || '', at: DB.spaces[sid].at, photos: ks.filter(k => k.startsWith('sp.ph.')).length }; }).sort((x, y) => x.at - y.at); }
 // forgotten password: a short temporary one we can read out to them. Signed-in phones are signed out, since the cookie is tied to the password.
 async function spaceReset(sid) {
   const words = ['sol', 'mar', 'luna', 'playa', 'olivo', 'tapas', 'plaza', 'arroz'];
@@ -585,7 +593,7 @@ async function handle(req, res) {
   if (p === '/api/join' && m === 'POST') {
     let b; try { b = await readJson(req, 2048); } catch (e) { return send(res, 400, { error: e.message }); }
     if (!tryOk(req, 'join', 10)) return send(res, 429, { error: 'Too many tries. Wait an hour and try again.' });
-    const code = groupCode(), got = String(b.code || '').trim().toLowerCase();
+    const trip = Object.prototype.hasOwnProperty.call(TRIPS, b.trip) ? String(b.trip) : '', code = trip ? tripCode(trip) : groupCode(), got = String(b.code || '').trim().toLowerCase();
     const ca = Buffer.from(got), cb = Buffer.from(code);
     if (code.length < 4 || ca.length !== cb.length || !crypto.timingSafeEqual(ca, cb)) { await new Promise(r => setTimeout(r, 600)); return send(res, 401, { error: 'That group code is not right.' }); }
     const people = (Array.isArray(b.people) ? b.people : [b.a, b.b]).slice(0, 4).map(cleanName).filter(Boolean), pw = String(b.pw || '');
@@ -595,7 +603,7 @@ async function handle(req, res) {
     if (Object.keys(DB.spaces).length >= 40) return send(res, 400, { error: 'No more spaces can be created.' });
     let sid; do { sid = crypto.randomBytes(8).toString('hex').replace(/[^a-z0-9]/g, '').slice(0, 8); } while (!SID_RE.test(sid) || DB.spaces[sid]);
     const salt = crypto.randomBytes(12).toString('base64url');
-    await storePut('spaces', sid, { names: { a, b: bn }, people, salt, hash: pwHash(pw, salt), at: Date.now() });
+    await storePut('spaces', sid, Object.assign({ names: { a, b: bn }, people, salt, hash: pwHash(pw, salt), at: Date.now() }, trip ? { trip } : {}));
     const secure = (req.headers['x-forwarded-proto'] || '').includes('https') ? '; Secure' : '';
     return send(res, 200, { ok: true, sid, k: inviteKey(sid) }, { 'set-cookie': 'hts_' + sid + '=' + spaceCookie(sid) + '; Path=/; Max-Age=' + 60 * 86400 + '; HttpOnly; SameSite=Lax' + secure });
   }
@@ -664,7 +672,7 @@ async function handle(req, res) {
   if (p === '/follow' || p === '/follow/') return serveStatic(req, res, '/spain.html');
   const tp = /^\/t\/([a-z0-9]{8})(\/follow)?\/?$/.exec(p);
   if (p === '/demo' || p === '/demo/') { res.writeHead(302, { location: '/t/' + DEMO_SID + '/follow#tour' }); return res.end(); }
-  if (tp && (m === 'GET' || m === 'HEAD')) { if (DB.spaces[tp[1]] || (tp[1] === DEMO_SID && tp[2])) return serveStatic(req, res, '/spain.html'); res.writeHead(302, { location: '/join' }); return res.end(); }
+  if (tp && (m === 'GET' || m === 'HEAD')) { if (DB.spaces[tp[1]] || (tp[1] === DEMO_SID && tp[2])) return serveStatic(req, res, spacePage(DB.spaces[tp[1]])); res.writeHead(302, { location: '/join' }); return res.end(); }
   if (p === '/api/logout' && m === 'POST') return send(res, 200, { ok: true }, { 'set-cookie': 'ht=; Path=/; Max-Age=0' });
   if (p.startsWith('/api/')) {
     if (!cookieOk(req)) return send(res, 401, { error: 'locked', needsKey: !!KEY });
