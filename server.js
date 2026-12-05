@@ -546,6 +546,22 @@ function demoFeed() {
   t['sp.cv.0.a'] = { f: full, done: true, at: at(24, 22) }; t['sp.cv.6.b'] = { f: full, done: true, at: at(29, 22) };
   return { names: { a: 'Ana', b: 'Luis' }, people: ['Ana', 'Luis'], trip: t, demo: true };
 }
+// The sample for the Barcelona + València trip: a made-up family of four, always six days into an eight-day trip, so the map, the
+// "right now" line, the stamps and the ticked places all have something to show whenever someone looks.
+const DEMO_BV = 'demonada';
+function demoFeedBv() {
+  const day = 864e5, now = Date.now(), start = new Date(now + 36e5 - 5 * day).toISOString().slice(0, 10), t0 = Date.parse(start + 'T00:00:00Z'), at = (d, h) => t0 + (d - 1) * day + (h - 1) * 36e5, t = {};
+  t['sp.cfg.t'] = { start, first: 'b', nb: 4, nv: 3 };
+  t['sp.st.0.a'] = { at: at(1, 18) }; t['sp.st.1.a'] = { at: at(5, 17) };
+  for (let d = 1; d <= 6; d++) for (let i = 0; i < (d === 6 ? 2 : 3); i++) t['sp.dn.' + d + '.' + i] = { by: 'p' + (i % 4), at: at(d, 17) };
+  [0, 1, 2, 3, 5, 6, 9, 10, 12].forEach((k, n) => { t['sp.fb.' + k + '.a'] = { at: at(1 + (n % 6), 21) }; });
+  [['Landed in Barcelona! First stop: hot chocolate and churros.', 1, 17, 'p0'], ['Sagrada Família. Nobody said a word for the first five minutes inside.', 2, 12, 'p1'],
+   ['Mateo found the mosaic lizard at Park Güell and will not stop talking about it.', 4, 13, 'p0'], ['Three hours on the train and we are in Valencia. The lights in the main square are something.', 5, 20, 'p2'],
+   ['Climbed all 207 steps of the Miguelete. Paella tomorrow.', 6, 13, 'p1']].forEach((u, i) => { t['sp.pub.demo' + i + 'a'] = { text: u[0], by: u[3], day: u[1], at: at(u[1], u[2]) }; });
+  const people = ['Ana', 'Luis', 'Sofía', 'Mateo'];
+  return { names: { a: 'Ana, Luis, Sofía & Mateo', b: 'Ana, Luis, Sofía & Mateo' }, people, trip: t, demo: true };
+}
+const DEMOS = { [DEMO_SID]: { feed: demoFeed, page: '/spain.html' }, [DEMO_BV]: { feed: demoFeedBv, page: '/bcn.html' } };
 async function handle(req, res) {
   const url = new URL(req.url, 'http://x');
   const p = url.pathname, m = req.method;
@@ -621,7 +637,7 @@ async function handle(req, res) {
   const tm = /^\/api\/t\/([a-z0-9]{8})(\/.*)$/.exec(p);
   if (tm) {
     const sid = tm[1], sub = tm[2], sp = DB.spaces[sid];
-    if (sid === DEMO_SID && !sp) return sub === '/trip-public' && m === 'GET' ? send(res, 200, demoFeed(), { 'cache-control': 'no-store' }) : send(res, 404, { error: 'not found' });
+    if (DEMOS[sid] && !sp) return sub === '/trip-public' && m === 'GET' ? send(res, 200, DEMOS[sid].feed(), { 'cache-control': 'no-store' }) : send(res, 404, { error: 'not found' });
     if (!sp) return send(res, 404, { error: 'no such trip space' });
     const sc = scope(sid), authed = spaceCookieOk(req, sid);
     if (sub === '/login' && m === 'POST') {
@@ -671,8 +687,8 @@ async function handle(req, res) {
   }
   if (p === '/follow' || p === '/follow/') return serveStatic(req, res, '/spain.html');
   const tp = /^\/t\/([a-z0-9]{8})(\/follow)?\/?$/.exec(p);
-  if (p === '/demo' || p === '/demo/') { res.writeHead(302, { location: '/t/' + DEMO_SID + '/follow#tour' }); return res.end(); }
-  if (tp && (m === 'GET' || m === 'HEAD')) { if (DB.spaces[tp[1]] || (tp[1] === DEMO_SID && tp[2])) return serveStatic(req, res, spacePage(DB.spaces[tp[1]])); res.writeHead(302, { location: '/join' }); return res.end(); }
+  if (p === '/demo' || p === '/demo/') { res.writeHead(302, { location: url.searchParams.get('trip') === 'bv' ? '/t/' + DEMO_BV + '/follow' : '/t/' + DEMO_SID + '/follow#tour' }); return res.end(); }
+  if (tp && (m === 'GET' || m === 'HEAD')) { if (DB.spaces[tp[1]]) return serveStatic(req, res, spacePage(DB.spaces[tp[1]])); if (DEMOS[tp[1]] && tp[2]) return serveStatic(req, res, DEMOS[tp[1]].page); res.writeHead(302, { location: '/join' }); return res.end(); }
   if (p === '/api/logout' && m === 'POST') return send(res, 200, { ok: true }, { 'set-cookie': 'ht=; Path=/; Max-Age=0' });
   if (p.startsWith('/api/')) {
     if (!cookieOk(req)) return send(res, 401, { error: 'locked', needsKey: !!KEY });

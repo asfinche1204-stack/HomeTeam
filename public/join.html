@@ -147,12 +147,12 @@ if(!S[lang]){lang=String(navigator.language||"en").slice(0,2).toLowerCase();if(!
 /* another trip on the same site: /join?trip=bv is the family Christmas in Barcelona and Valencia. Same form, its own wording and its own page. */
 var TRIP="";try{TRIP=new URLSearchParams(location.search).get("trip")||"";}catch(e){}
 var TRIPS={bv:{title:"Navidad juntos · Barcelona + València",h1:"Navidad <i>juntos</i>",
-  en:{eye:"Barcelona · València",f1:"A day-by-day plan for both cities, built around your own dates, with maps.",f3:"The app turns them into a recap of your whole trip: a story you can share with family and friends.",f4:"It stays private to your family. You choose what everyone else sees.",l_code:"Trip code",h_code:"Ask Alan for it.","That group code is not right.":"That trip code is not right."},
-  es:{eye:"Barcelona · València",f1:"Un plan día por día para las dos ciudades, hecho con sus propias fechas, con mapas.",f3:"La app los convierte en un resumen de todo el viaje: una historia para compartir con familia y amigos.",f4:"Es privado para su familia. Ustedes eligen lo que ven los demás.",l_code:"Código del viaje",h_code:"Pídanselo a Alan.","That group code is not right.":"Ese código del viaje no es correcto."}}};
+  en:{eye:"Barcelona · València",f1:"A day-by-day plan for both cities, built around your own dates, with maps.",f3:"The app turns them into a recap of your whole trip: a story you can share with family and friends.",f4:"It stays private to your family. You choose what everyone else sees.",h_demo:"No sign-up. A made-up family's trip: the day-by-day plan, the map, their updates, the passport stamps, the food bingo and the games.",l_code:"Trip code",h_code:"Ask Alan for it.","That group code is not right.":"That trip code is not right."},
+  es:{eye:"Barcelona · València",f1:"Un plan día por día para las dos ciudades, hecho con sus propias fechas, con mapas.",f3:"La app los convierte en un resumen de todo el viaje: una historia para compartir con familia y amigos.",f4:"Es privado para su familia. Ustedes eligen lo que ven los demás.",h_demo:"Sin registrarse. El viaje de una familia inventada: el plan día por día, el mapa, sus novedades, los sellos del pasaporte, el bingo de tapas y los juegos.",l_code:"Código del viaje",h_code:"Pídanselo a Alan.","That group code is not right.":"Ese código del viaje no es correcto."}}};
 if(!TRIPS[TRIP])TRIP="";
 if(TRIP){(function(){var T=TRIPS[TRIP];Object.keys(S).forEach(function(l){var o=T[l]||T.en;Object.keys(o).forEach(function(k){S[l][k]=o[k];});});
   document.title=T.title;document.getElementById("h1").innerHTML=T.h1;
-  [].forEach.call(document.querySelectorAll("a.demo"),function(a){a.style.display="none";});})();}
+  [].forEach.call(document.querySelectorAll("a.demo"),function(a){if(a.getAttribute("href")==="/demo")a.href="/demo?trip="+TRIP;else a.style.display="none";});   /* the sample is this trip's own; the tour album is not theirs */})();}
 function t(k){return(S[lang]&&S[lang][k])||S.en[k]||k;}
 function paint(){
   document.documentElement.lang=lang;
