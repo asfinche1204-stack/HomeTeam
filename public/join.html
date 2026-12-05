@@ -66,7 +66,7 @@ a.t{color:var(--teal2)}
   <div class="langs" id="langs"></div>
   <div class="langs" style="margin-top:-12px"><button id="tx" aria-label="Text size"><b style="font-weight:700">Aa</b> &nbsp;<span data-i="b_tx">Text size</span></button></div>
   <div class="eye" data-i="eye">Nov 22 – Dec 2, 2026</div>
-  <h1>España <i>juntos</i></h1>
+  <h1 id="h1">España <i>juntos</i></h1>
   <p class="sub" data-i="sub">A private trip space, just for you</p>
 
   <div class="card" id="c-join">
@@ -144,6 +144,15 @@ zh:{eye:"2026年11月22日 – 12月2日",sub:"只属于你们的私密旅行空
 function $(i){return document.getElementById(i);}
 var lang="en";try{lang=localStorage.getItem("trip-lang")||"";}catch(e){}
 if(!S[lang]){lang=String(navigator.language||"en").slice(0,2).toLowerCase();if(!S[lang])lang="en";}
+/* another trip on the same site: /join?trip=bv is the family Christmas in Barcelona and Valencia. Same form, its own wording and its own page. */
+var TRIP="";try{TRIP=new URLSearchParams(location.search).get("trip")||"";}catch(e){}
+var TRIPS={bv:{title:"Navidad juntos · Barcelona + València",h1:"Navidad <i>juntos</i>",
+  en:{eye:"Barcelona · València",f1:"A day-by-day plan for both cities, built around your own dates, with maps.",f3:"The app turns them into a recap of your whole trip: a story you can share with family and friends.",f4:"It stays private to your family. You choose what everyone else sees.",l_code:"Trip code",h_code:"Ask Alan for it.","That group code is not right.":"That trip code is not right."},
+  es:{eye:"Barcelona · València",f1:"Un plan día por día para las dos ciudades, hecho con sus propias fechas, con mapas.",f3:"La app los convierte en un resumen de todo el viaje: una historia para compartir con familia y amigos.",f4:"Es privado para su familia. Ustedes eligen lo que ven los demás.",l_code:"Código del viaje",h_code:"Pídanselo a Alan.","That group code is not right.":"Ese código del viaje no es correcto."}}};
+if(!TRIPS[TRIP])TRIP="";
+if(TRIP){(function(){var T=TRIPS[TRIP];Object.keys(S).forEach(function(l){var o=T[l]||T.en;Object.keys(o).forEach(function(k){S[l][k]=o[k];});});
+  document.title=T.title;document.getElementById("h1").innerHTML=T.h1;
+  [].forEach.call(document.querySelectorAll("a.demo"),function(a){a.style.display="none";});})();}
 function t(k){return(S[lang]&&S[lang][k])||S.en[k]||k;}
 function paint(){
   document.documentElement.lang=lang;
@@ -166,7 +175,7 @@ function post(url,body,errEl,btn,ok){
   }).catch(function(){btn.disabled=false;btn.textContent=old;errEl.textContent=t("e_net");});
 }
 $("go").onclick=function(){
-  var b={code:$("code").value.trim(),people:["n0","n1","n2","n3"].map(function(i){return $(i).value.trim();}).filter(Boolean),pw:$("pw").value};
+  var b={code:$("code").value.trim(),people:["n0","n1","n2","n3"].map(function(i){return $(i).value.trim();}).filter(Boolean),pw:$("pw").value};if(TRIP)b.trip=TRIP;
   if(!b.code||!b.people.length||!b.pw){$("err").textContent=t("e_fill");return;}
   post("/api/join",b,$("err"),$("go"),function(j){var u=location.origin+"/t/"+j.sid,iv=u+(j.k?"?k="+encodeURIComponent(j.k):"");$("mylink").value=iv;$("famlink").value=u+"/follow";$("open").href="/t/"+j.sid;$("invbox").hidden=b.people.length<2&&false;show("c-done");qr("qr1",iv);});
 };
