@@ -1316,8 +1316,8 @@ document.addEventListener("click",function(e){
 /* visitor mode: the same page served at /follow, read-only, fed only by the public endpoint */
 var VIS=TM?!!TM[2]:location.pathname.replace(/\/+$/,"")==="/follow";
 /* the sample trip at /demo: a made-up couple's family page, with a way out to sign up */
-var DEMO=SID==="demodemo";
-function demoBar(){if(!DEMO||document.getElementById("demobar"))return;var a=document.createElement("a");a.id="demobar";a.href="/join";a.innerHTML="<span>"+esc(tx("Sample trip: Ana and Luis are made up."))+"</span><b>"+esc(tx("Create your own"))+" →</b>";document.body.appendChild(a);}
+var DEMO=SID==="demonada";
+function demoBar(){if(!DEMO||document.getElementById("demobar"))return;var a=document.createElement("a");a.id="demobar";a.href="/join?trip=bv";a.innerHTML="<span>"+esc(tx("Sample trip: this family is made up."))+"</span><b>"+esc(tx("Create your own"))+" →</b>";document.body.appendChild(a);}
 /* In another couple's space, take out everything that is ours: our tickets and tables, our flights, our choices. */
 if(TEN){
   document.documentElement.classList.add("tenant");

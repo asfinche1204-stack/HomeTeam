@@ -131,6 +131,7 @@ Every deploy gets a build id (shown in Settings → This board → Version). Whe
 The trip site can hold trips other than the Gate 1 tour. The first is a family Christmas in Barcelona and Valencia.
 
 - **Sign-up:** `tripjuntos.app/join?trip=bv`. One person fills in up to four first names and a password, then adds the other phones by QR code or link.
+- **Sample:** the sign-up page links to `/demo?trip=bv`, a made-up family's follow page that is always six days into the trip. No sign-up, nothing stored.
 - **Code:** set `TRIP_CODE_BV` on Render to give this trip its own sign-up code. If it is not set, the tour code works.
 - **Dates:** nothing is dated in advance. On first open the family sets the day they land, which city comes first and the nights in each, and the days are laid out from that (holiday closures included). They can change it later from Prep → Your space.
 - **Private:** a space on this trip is not part of the tour: it has no tour album and its photos never appear in it.

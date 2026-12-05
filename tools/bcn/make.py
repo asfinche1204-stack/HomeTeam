@@ -121,6 +121,9 @@ rep('var MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov",
 span('  var TENFIX={','}\nvar ME=lsGet("home-team-me");','')
 rep('var NAMES=TEN?{a:"Partner 1",b:"Partner 2"}:{a:"Alan",b:"Nat"}','var NAMES={a:"Partner 1",b:"Partner 2"}')
 
+# the sample trip for this page is its own made-up family, and its way out is this trip's sign-up
+rep('var DEMO=SID==="demodemo";','var DEMO=SID==="demonada";')
+rep('a.href="/join";a.innerHTML="<span>"+esc(tx("Sample trip: Ana and Luis are made up."))','a.href="/join?trip=bv";a.innerHTML="<span>"+esc(tx("Sample trip: this family is made up."))')
 # ---------- dates sync ----------
 rep('setPeople(j.people);T=j.trip||{};drawAll();','setPeople(j.people);T=j.trip||{};cfgSync();drawAll();')
 rep('if(!j.trip){setNet("old");}else{T=j.trip;overlayQ();setNet("ok");publishRem();}','if(!j.trip){setNet("old");}else{T=j.trip;overlayQ();setNet("ok");publishRem();cfgSync();}')
