@@ -44,7 +44,7 @@ rep('https://hometeam-osws.onrender.com/spain-og.png','https://tripjuntos.app/bc
 
 # ---------- css ----------
 rep('.tenant .mine,.tenant #tabs [data-t=pack]{display:none!important}','.tenant .mine{display:none!important}')
-rep('</style>\n</head>','/* this trip has no tour group: no tour album, no tour story */\n#tacard,[data-tour],#lbtour,label:has(#phtour){display:none!important}\n.tip.hol{border-left-color:var(--gold,#f5b942)}\n#sheet select,#sheet input[type=date]{width:100%}\n</style>\n</head>')
+rep('</style>\n</head>','/* this trip has no tour group: no tour album, no tour story */\n#tacard,[data-tour],#lbtour,label:has(#phtour){display:none!important}\n.tip.hol{border-left-color:var(--gold,#f5b942)}\n#sheet select,#sheet input[type=date]{width:100%}\n#map{margin-bottom:12px}#map svg{display:block;border-radius:14px;overflow:hidden;background:rgba(6,14,30,.35)}\n</style>\n</head>')
 
 # ---------- body ----------
 rep('<div class="eyebrow">Nov 22 – Dec 2, 2026</div>','<div class="eyebrow" id="eyebrow"></div>')
